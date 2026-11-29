@@ -7,6 +7,7 @@
   - [Hibernate Lifecycle](#hibernate-lifecycle)
   - [Caching](#caching)
   - [Interceptors](#interceptors)
+  - [Fetching](#fetching)
   - [Example](#example)
 
 
@@ -95,6 +96,20 @@ class Student {
 }
 ```
 
+- Cascade types propagate an operation on the parent to its children (no cascading by default):
+  - `PERSIST`: saving the parent also saves the children
+  - `MERGE`: merging the parent also merges the children
+  - `REMOVE`: deleting the parent also deletes the children
+  - `REFRESH`: reloading the parent also reloads the children
+  - `DETACH`: detaching the parent also detaches the children
+  - `ALL`: applies all of the above
+- `orphanRemoval = true`: deletes a child when it is removed from the parent's collection
+
+```java
+@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+private List<OrderItem> items;
+```
+
 7\. JDBC Layer
 
 - Handles low-level database communication.
@@ -121,6 +136,19 @@ class Student {
   - session.merge(e)
   - session.lock(e)
 
+Dirty checking
+
+- Hibernate keeps a snapshot of each persistent entity; at flush it compares the current state with the snapshot and issues `UPDATE` for changed entities, so no explicit `update()` / `save()` is needed
+- Works only for persistent entities (open session and transaction)
+- Flush happens on commit, before a query that may be affected (`FlushMode.AUTO`), or on an explicit `flush()` (`flush()` sends SQL but does not commit)
+- `@DynamicUpdate` updates only the changed columns
+
+```java
+Student s = session.get(Student.class, 1L);
+s.setName("Jane Smith");   // no save() needed, UPDATE runs on commit
+tx.commit();
+```
+
 3\. Detached State
 
 - When a persistent object’s session is closed or cleared, it enters the detached state.
@@ -142,6 +170,12 @@ class Student {
 - The removed state represents a deleted entity.
 - When a persistent object is deleted using session.delete(), it is removed from both the session and the database.
 - Any further changes to the object will not affect the database.
+
+Method meanings
+
+- `merge(e)`: copies the state of a detached or new object onto a managed copy and returns that copy (the object passed in stays detached)
+- `refresh(e)`: reloads the entity from the database, discarding unsaved in-memory changes
+- `detach(e)`: stops tracking the entity (persistent to detached), so later changes to it are not saved
 
 
 ## Caching
@@ -173,6 +207,27 @@ Types
 5. preFlush()
 6. postFlush()
 7. findDirty()
+
+
+## Fetching
+
+Controls when associated data is loaded from the database.
+
+| Type | Behaviour |
+| --- | --- |
+| `LAZY` | loaded on first access (via proxy / lazy collection) |
+| `EAGER` | loaded immediately along with the owning entity |
+
+- Defaults: `@ManyToOne` and `@OneToOne` are `EAGER`; `@OneToMany` and `@ManyToMany` are `LAZY`
+- `LazyInitializationException`: accessing a lazy association after the session is closed. Fix with `JOIN FETCH`, `@EntityGraph`, DTO projection, or keeping the access inside `@Transactional`
+- N+1 problem: 1 query for the parents + N queries for their lazy children. Fix with `JOIN FETCH`, `@EntityGraph` or `@BatchSize`
+
+```java
+// 1 query instead of N+1
+List<Order> orders = session
+    .createQuery("select o from Order o join fetch o.items", Order.class)
+    .list();
+```
 
 
 ## Example

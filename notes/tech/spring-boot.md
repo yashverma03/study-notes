@@ -9,6 +9,15 @@
   - [Dispatcher Servlet](#dispatcher-servlet)
   - [Build tools](#build-tools)
 - [Spring Boot Core](#spring-boot-core)
+  - [How Spring Boot Works](#how-spring-boot-works)
+  - [Common Modules](#common-modules)
+  - [Configuration and Profiles](#configuration-and-profiles)
+  - [REST API](#rest-api)
+  - [Spring Data JPA](#spring-data-jpa)
+  - [Spring Security](#spring-security)
+  - [Testing](#testing)
+  - [Caching, Async and Scheduling](#caching-async-and-scheduling)
+  - [WebFlux](#webflux)
   - [Actuator](#actuator)
   - [Aspect-Oriented Programming (AOP)](#aspect-oriented-programming-aop)
 
@@ -16,6 +25,12 @@
 # Intro
 
 Version: 4
+
+| | Purpose |
+| --- | --- |
+| Spring Framework | core: IoC, DI, AOP, transactions; needs a lot of manual configuration |
+| Spring MVC | web module of Spring (`DispatcherServlet`, controllers); needs an external server |
+| Spring Boot | opinionated layer over Spring: auto-configuration, starters, embedded server, Actuator, no XML |
 
 
 # Spring Core
@@ -67,6 +82,19 @@ class NotificationService {
 }
 ```
 
+Types of injection (constructor injection is preferred)
+
+| Type | Notes |
+| --- | --- |
+| Constructor | dependencies can be `final` (immutable), always set, easy to unit test; `@Autowired` is optional with a single constructor |
+| Setter | for optional or changeable dependencies |
+| Field | shortest, but hides dependencies and cannot be set without reflection, so avoid |
+
+Circular dependency: bean A needs bean B and B needs A.
+
+- Fix by moving the shared logic into a third bean
+- Or use setter injection or `@Lazy` on one dependency
+
 
 ## Bean
 
@@ -91,6 +119,58 @@ Scopes
 - Session: Scopes a single bean definition to the lifecycle of an HTTP Session.
 - Global-Session: Scopes a single bean definition to the lifecycle of a global HTTP Session.
 
+Common annotations
+
+| Annotation | Description |
+| --- | --- |
+| `@Component` | generic bean found by component scanning |
+| `@Service` | business logic layer bean |
+| `@Repository` | data access layer bean; translates persistence exceptions to `DataAccessException` |
+| `@Controller` | web controller returning views |
+| `@RestController` | `@Controller` + `@ResponseBody`, returns JSON directly |
+| `@Configuration` | class that declares beans using `@Bean` methods |
+| `@Bean` | method whose return value is registered as a bean |
+| `@Scope` | sets the bean scope (singleton, prototype, request, session) |
+| `@Lazy` | create the bean only when first needed |
+| `@PostConstruct` | runs after the bean is initialised |
+| `@PreDestroy` | runs before the bean is destroyed |
+| `@Autowired` | inject a dependency by type |
+| `@Qualifier` | pick a specific bean when several match |
+| `@Primary` | default bean when several match |
+| `@Resource` | inject by name (Jakarta) |
+| `@Inject` | inject by type (Jakarta) |
+| `@Value` | inject a single property or expression value |
+| `@Profile` | register the bean only in the given profile |
+| `@SpringBootApplication` | `@SpringBootConfiguration` + `@EnableAutoConfiguration` + `@ComponentScan` |
+| `@EnableAutoConfiguration` | turn on Spring Boot auto-configuration |
+| `@ComponentScan` | scan packages for stereotype beans |
+| `@ConfigurationProperties` | bind a group of properties to a typed object |
+| `@RequestMapping` | map a URL and HTTP method to a handler |
+| `@GetMapping`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, `@DeleteMapping` | shortcuts of `@RequestMapping` for one HTTP method |
+| `@PathVariable` | read a value from the URL path |
+| `@RequestParam` | read a query parameter |
+| `@RequestBody` | convert the request JSON body into an object |
+| `@ResponseBody` | write the return value to the response body |
+| `@ResponseStatus` | set the HTTP status of a response or exception |
+| `@CrossOrigin` | allow cross-origin (CORS) requests |
+| `@ControllerAdvice`, `@RestControllerAdvice` | global handling for all controllers |
+| `@ExceptionHandler` | method that handles a given exception |
+| `@Valid` | trigger validation of an object |
+| `@NotNull`, `@NotBlank`, `@Size`, `@Email`, `@Min`, `@Max` | validation constraints on fields |
+| `@Transactional` | run the method inside a transaction |
+| `@Query` | custom JPQL or native query on a repository method |
+| `@Param` | bind a method parameter to a named query parameter |
+| `@EnableCaching`, `@Cacheable`, `@CachePut`, `@CacheEvict` | turn on caching; read, update or remove cache entries |
+| `@EnableAsync`, `@Async` | turn on async support; run a method in another thread |
+| `@EnableScheduling`, `@Scheduled` | turn on scheduling; run a method periodically |
+| `@EnableMethodSecurity`, `@PreAuthorize` | turn on method security; check access before a method runs |
+| `@Aspect`, `@Pointcut` | declare an aspect and where it applies |
+| `@Before`, `@After`, `@AfterReturning`, `@AfterThrowing`, `@Around` | advice that runs around a matched method |
+| `@SpringBootTest` | load the full application context for a test |
+| `@WebMvcTest` | test only the web layer |
+| `@DataJpaTest` | test only the JPA layer |
+| `@MockitoBean` | replace a bean with a Mockito mock in a test |
+
 
 ## Autowiring
 
@@ -106,12 +186,55 @@ class OrderService {
 }
 ```
 
+| Annotation | From | Resolves by |
+| --- | --- | --- |
+| `@Autowired` | Spring | type, then name |
+| `@Resource` | Jakarta | name, then type |
+| `@Inject` | Jakarta | type |
+
+When several beans match a type, use `@Primary` (default choice) or `@Qualifier` (choose a specific one).
+
+```java
+@Service
+@Primary
+class SmsNotifier implements Notifier { }
+
+@Service("emailNotifier")
+class EmailNotifier implements Notifier { }
+
+@Service
+class AlertService {
+
+    AlertService(@Qualifier("emailNotifier") Notifier notifier) { }
+}
+```
+
 
 ## Dispatcher Servlet
 
 - Front Controller in a Spring web application
 - entry point for all incoming HTTP requests
 - handles incoming HTTP requests and delegates them to the appropriate components
+
+Filters vs interceptors
+
+| | Filter | Interceptor |
+| --- | --- | --- |
+| Belongs to | Servlet spec (`jakarta.servlet.Filter`) | Spring MVC (`HandlerInterceptor`) |
+| Runs | before the `DispatcherServlet` | after the `DispatcherServlet`, around the controller |
+| Methods | `doFilter()` | `preHandle()`, `postHandle()`, `afterCompletion()` |
+| Typical use | security, logging, CORS | authorization checks, request timing |
+
+Request flow
+
+1. Filter
+2. `DispatcherServlet`
+3. Interceptor `preHandle()`
+4. Controller
+5. Interceptor `postHandle()` and `afterCompletion()`
+6. Filter (response)
+
+AOP is different from both: it works at the method level of any Spring bean.
 
 
 ## Build tools
@@ -120,8 +243,233 @@ Maven
 
 - Uses a pom.xml file to define tasks and dependencies
 
+Docker: package the executable jar into an image, or let Spring build it with `./mvnw spring-boot:build-image`.
+
+```dockerfile
+FROM eclipse-temurin:21-jre
+COPY target/app.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+
 
 # Spring Boot Core
+
+
+## How Spring Boot Works
+
+Spring Boot removes manual configuration by configuring beans from the classpath.
+
+- `@SpringBootApplication` = `@SpringBootConfiguration` + `@EnableAutoConfiguration` + `@ComponentScan`
+- Auto-configuration: beans are configured based on the classpath and existing beans. Candidates are listed in `AutoConfiguration.imports` (older versions: `spring.factories`) and activated with conditions like `@ConditionalOnClass`, `@ConditionalOnMissingBean`, `@ConditionalOnProperty`
+- Starters: dependency bundles such as `spring-boot-starter-web`, `-data-jpa`, `-security`, `-test`
+- Embedded server: packaged inside the executable jar, so the app runs with `java -jar`. Tomcat is the default; to switch, exclude `spring-boot-starter-tomcat` and add `spring-boot-starter-jetty` or `-undertow`. Port: `server.port`
+
+```java
+@SpringBootApplication
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+    }
+}
+```
+
+
+## Common Modules
+
+| Module | Purpose |
+| --- | --- |
+| `spring-core` | base utilities used by all other modules |
+| `spring-beans` | bean definition and creation (`BeanFactory`) |
+| `spring-context` | `ApplicationContext`: IoC container, events, scheduling, caching |
+| `spring-expression` | Spring Expression Language (SpEL) |
+| `spring-aop` | aspect-oriented programming support |
+| `spring-tx` | transaction management (`@Transactional`) |
+| `spring-jdbc` | simplified JDBC access (`JdbcTemplate`) |
+| `spring-orm` | integration with ORM tools such as Hibernate and JPA |
+| `spring-web` | web basics: HTTP clients, multipart, `RestClient` |
+| `spring-webmvc` | Spring MVC: `DispatcherServlet`, controllers |
+| `spring-webflux` | reactive, non-blocking web stack |
+| `spring-test` | testing support: `MockMvc`, test context |
+
+
+## Configuration and Profiles
+
+Configuration lives in `application.properties` or `application.yml`; profiles give environment-specific values.
+
+- `@Value("${app.name}")` injects a single property
+- `@ConfigurationProperties(prefix = "app")` binds a group of properties to a typed object (needs `@ConfigurationPropertiesScan` or `@EnableConfigurationProperties`)
+- Profiles: `application-dev.yml`, activated with `spring.profiles.active=dev`; `@Profile("dev")` makes a bean profile-specific
+- Priority (high to low): command-line arguments, Java system properties, OS environment variables, `application-{profile}`, `application.properties`
+
+```yaml
+app:
+  name: demo
+  timeout: 30
+```
+
+```java
+@ConfigurationProperties(prefix = "app")
+record AppProperties(String name, int timeout) { }
+```
+
+
+## REST API
+
+Controllers are mapped with these annotations; `DispatcherServlet` routes requests to them.
+
+| Annotation | Purpose |
+| --- | --- |
+| `@RequestMapping`, `@GetMapping`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, `@DeleteMapping` | map HTTP method and URL to a handler |
+| `@PathVariable` | value from the path, `/users/{id}` |
+| `@RequestParam` | query parameter, `/users?page=1` |
+| `@RequestBody` | converts the JSON body into an object |
+| `ResponseEntity` | full response: status, headers and body |
+
+```java
+@RestController
+@RequestMapping("/users")
+class UserController {
+
+    private final UserService service;
+
+    UserController(UserService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/{id}")
+    ResponseEntity<User> get(@PathVariable Long id) {
+        return ResponseEntity.ok(service.find(id));
+    }
+
+    @PostMapping
+    ResponseEntity<User> create(@Valid @RequestBody UserRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.save(request));
+    }
+}
+```
+
+Validation
+
+Add `spring-boot-starter-validation`, put constraints on the request object and use `@Valid` on the parameter. A failure throws `MethodArgumentNotValidException` (400). `@NotNull` only rejects null; `@NotBlank` also rejects empty and whitespace-only strings.
+
+```java
+record UserRequest(@NotBlank String name, @Email String email, @Min(18) int age) { }
+```
+
+Exception handling
+
+`@RestControllerAdvice` (or `@ControllerAdvice`) handles exceptions of all controllers in one place with `@ExceptionHandler` methods.
+
+```java
+@RestControllerAdvice
+class GlobalExceptionHandler {
+
+    @ExceptionHandler(UserNotFoundException.class)
+    ResponseEntity<String> handleNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+}
+```
+
+
+## Spring Data JPA
+
+Repository interfaces whose implementation Spring generates.
+
+| Interface | Adds |
+| --- | --- |
+| `CrudRepository` | basic CRUD |
+| `PagingAndSortingRepository` | pagination and sorting |
+| `JpaRepository` | JPA specific: `flush()`, batch deletes, `getReferenceById()` |
+
+```java
+interface UserRepository extends JpaRepository<User, Long> {
+
+    // derived query from the method name
+    List<User> findByEmailAndStatus(String email, String status);
+
+    @Query("select u from User u where u.age > :age")
+    Page<User> findOlderThan(@Param("age") int age, Pageable pageable);
+}
+
+// repo.findOlderThan(18, PageRequest.of(0, 10, Sort.by("name")));
+```
+
+- `@Query(nativeQuery = true)` runs raw SQL
+- Projections (interface or DTO) fetch only the needed columns
+
+
+## Spring Security
+
+Handles authentication (who you are) and authorization (what you are allowed to do).
+
+- Requests pass through a chain of security filters configured with a `SecurityFilterChain` bean
+- JWT: stateless; the server issues a signed token at login and the client sends it as `Authorization: Bearer <token>` on every request, validated by a filter
+- OAuth2: delegated authorization (for example "Login with Google"); the app gets an access token instead of the user's password
+- Method security: `@PreAuthorize("hasRole('ADMIN')")` (needs `@EnableMethodSecurity`)
+- CORS: browser rule that blocks cross-origin calls unless the server allows the origin
+- CSRF: attack that tricks a logged-in browser into sending requests; usually disabled for stateless JWT APIs
+- Passwords are stored hashed, e.g. with `BCryptPasswordEncoder`
+
+
+## Testing
+
+Test slices load only the part of the context that is needed.
+
+| Annotation | Tests |
+| --- | --- |
+| `@SpringBootTest` | full application context (integration test) |
+| `@WebMvcTest` | only the web layer (controllers) with `MockMvc` |
+| `@DataJpaTest` | only the JPA layer with an embedded database, rolled back after each test |
+| `@MockitoBean` | replaces a bean in the context with a Mockito mock (replaces `@MockBean`, deprecated since Boot 3.4) |
+
+For plain unit tests without Spring, use Mockito (`@Mock`, `@InjectMocks`).
+
+```java
+@WebMvcTest(UserController.class)
+class UserControllerTest {
+
+    @Autowired
+    MockMvc mockMvc;
+
+    @MockitoBean
+    UserService userService;
+
+    @Test
+    void getUser() throws Exception {
+        mockMvc.perform(get("/users/1")).andExpect(status().isOk());
+    }
+}
+```
+
+
+## Caching, Async and Scheduling
+
+`@Cacheable` and `@Async` are proxy-based, so self-invocation does not trigger them. Enable them with `@EnableCaching`, `@EnableAsync` and `@EnableScheduling`.
+
+- `@Cacheable`: return the cached value if present, else run and store; `@CachePut`: always run and update; `@CacheEvict`: remove. The default cache is in-memory; use Redis or Caffeine in production
+- `@Async`: runs the method in a separate thread; return `void` or `CompletableFuture`
+- `@Scheduled`: runs periodically; `fixedRate` (start to start), `fixedDelay` (end to next start) or `cron`
+
+```java
+@Cacheable(value = "users", key = "#id")
+public User find(Long id) { }
+
+@Scheduled(cron = "0 0 2 * * *")   // seconds minutes hours day month weekday: daily at 02:00
+void nightlyJob() { }
+
+@Async
+public CompletableFuture<String> sendEmail() { }
+```
+
+
+## WebFlux
+
+Reactive, non-blocking web stack (Netty by default) as an alternative to the thread-per-request Spring MVC.
+
+- `Mono`: 0 or 1 item; `Flux`: 0 to N items
+- Useful for high-concurrency, I/O-bound apps; no benefit with blocking calls such as JDBC
+- Since Boot 3.2, virtual threads (`spring.threads.virtual.enabled=true`) are a simpler way to scale blocking MVC code
 
 
 ## Actuator
