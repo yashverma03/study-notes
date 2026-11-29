@@ -53,6 +53,7 @@
     - [Time complexity of TreeSet and HashSet](#time-complexity-of-treeset-and-hashset)
   - [ArrayDeque](#arraydeque)
   - [PriorityQueue](#priorityqueue)
+    - [Custom ordering for records and arrays](#custom-ordering-for-records-and-arrays)
   - [HashMap](#hashmap)
   - [TreeMap](#treemap)
     - [Time complexity of TreeMap and HashMap](#time-complexity-of-treemap-and-hashmap)
@@ -1226,11 +1227,33 @@ Uses Binary heap
 | Create max-heap | `PriorityQueue<Integer> pq = new PriorityQueue<>(Comparator.reverseOrder());` |
 | Add element | `pq.add(e);` |
 | Peek min element (root) | `pq.peek();` |
+| Poll (remove and return min, `null` if empty) | `pq.poll();` |
 | Remove and return min | `pq.remove();` |
 | Check if contains | `pq.contains(e);` |
 | Check size | `pq.size();` |
 | Clear queue | `pq.clear();` |
 | Remove specific element | `pq.remove(e);` |
+
+### Custom ordering for records and arrays
+
+```java
+record Task(String name, int priority) {}
+
+// sorted by priority, ascending (lowest priority value first)
+PriorityQueue<Task> pq = new PriorityQueue<>(Comparator.comparingInt(Task::priority));
+```
+
+```java
+class TaskComparator implements Comparator<Task> {
+    @Override
+    public int compare(Task a, Task b) {
+        // sorted by priority, ascending (negative if a < b, so a comes out first)
+        return Integer.compare(a.priority(), b.priority());
+    }
+}
+
+PriorityQueue<Task> pq = new PriorityQueue<>(new TaskComparator());
+```
 
 
 ## HashMap
