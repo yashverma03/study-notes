@@ -21,11 +21,10 @@
   - [@property](#property)
 - [Data Structures](#data-structures)
   - [String](#string)
-  - [List](#list)
+  - [List / Array](#list--array)
   - [Tuple](#tuple)
   - [Dictionary](#dictionary)
   - [Set](#set)
-  - [Array](#array)
   - [List Comprehension](#list-comprehension)
 - [OOP](#oop)
   - [Encapsulation](#encapsulation)
@@ -386,7 +385,7 @@ Immutable
 | Access a character by index | `s[index]` |
 
 
-## List
+## List / Array
 
 | Operation | Syntax |
 | --- | --- |
@@ -480,26 +479,6 @@ immutable ordered collection of elements
 | Remove and return an arbitrary element | `s.pop()` |
 | Clear all elements | `s.clear()` |
 | Creates a shallow copy | `s.copy()` |
-
-
-## Array
-
-| Operation | Syntax |
-| --- | --- |
-| Create an empty array | `a = []` or `a = list()` |
-| Create an array with values | `a = [1, "Hello", [3.14, "world"]]` |
-| Create an empty 2D array | `a = []` or `a = list()` |
-| Create a 2D array with values | `a = [[1, 2], [3, 4]]` |
-| Access element by index | `a[index]` |
-| Update element by index | `a[index] = value` |
-| Append an element | `a.append(value)` |
-| Extend array with another iterable | `a.extend([4, 5, 6])` |
-| Insert element at index | `a.insert(index, value)` |
-| Remove first occurrence of value | `a.remove(value)` |
-| Remove and return element at index | `a.pop(index)` |
-| Slice elements | `a[start:end:step]` |
-| Reverse array in place | `a.reverse()` |
-| Get index of first occurrence | `a.index(value)` |
 
 
 ## List Comprehension
