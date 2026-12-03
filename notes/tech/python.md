@@ -3,6 +3,7 @@
 - [Intro](#intro)
   - [Running a Python file](#running-a-python-file)
   - [Input/ output](#input-output)
+    - [Multiple values on one line](#multiple-values-on-one-line)
   - [Operators](#operators)
   - [Data types](#data-types)
 - [Functions](#functions)
@@ -79,6 +80,29 @@ if __name__ == "__main__":
 ```python
 name = input("Enter your name: ")
 print("Hello", name)
+```
+
+### Multiple values on one line
+
+`input()` always returns a `str`, so split and convert the values yourself.
+
+```python
+n = int(input())                        # "5"
+a, b = map(int, input().split())        # "3 4"
+arr = list(map(int, input().split()))   # "1 2 3 4"
+names = input().split(",")              # "ann,bob" -> ["ann", "bob"]
+```
+
+Example `input.txt`:
+
+```text
+5
+3 4
+1 2 3 4
+```
+
+```bash
+python main.py < input.txt
 ```
 
 
