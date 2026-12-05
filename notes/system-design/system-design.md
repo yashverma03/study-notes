@@ -51,6 +51,7 @@
   - [Unified Modeling Language (UML)](#unified-modeling-language-uml)
   - [Class Diagram](#class-diagram)
     - [Relationships between classes](#relationships-between-classes)
+    - [Mermaid Class Diagram Syntax](#mermaid-class-diagram-syntax)
   - [State Machine Diagram](#state-machine-diagram)
   - [Activity Diagrams](#activity-diagrams)
   - [Use Case Diagrams](#use-case-diagrams)
@@ -1416,6 +1417,175 @@ Visibility Notation
 - one class relies on another, but the relationship is not as strong as association or inheritance
 
 ![](../../assets/system-design/system-design/uml-dependency-person-book.png)
+
+### Mermaid Class Diagram Syntax
+
+```mermaid
+classDiagram
+    direction LR
+    %% classes and relationships go here
+```
+
+**Classes and members**
+
+| What | Mermaid syntax |
+| --- | --- |
+| Class with no members | `class Address` |
+| Field | `-String name` |
+| Method | `+double getBalance()` |
+| Constructor | `+Account(String accountNumber)` |
+| Abstract / static method | `+abstract void withdraw(double amount)`, `+static Bank getInstance()` |
+| Generics (use `~` instead of `<>`) | `-List~Account~ accounts`, `-Map~String, Account~ accountsById` |
+
+**Relationships**
+
+| Relationship | Mermaid syntax | Drawn as | Java meaning |
+| --- | --- | --- | --- |
+| Inheritance (is-a) | `Child --\|> Parent` | `Child ──────▷ Parent` | `class Child extends Parent` |
+| Realization (implements) | `Circle ..\|> Shape` | `Circle ┄┄┄┄┄┄▷ Shape` | `class Circle implements Shape` |
+| Association (bidirectional) | `Doctor -- Patient` | `Doctor ─────── Patient` | Both classes hold a reference to each other |
+| Directed association | `Teacher --> Course` | `Teacher ──────> Course` | `Teacher` has a `Course` field |
+| Aggregation (weak has-a) | `Employee --o Company` | `Employee ──────◇ Company` | Part is passed in and can live without the whole |
+| Composition (strong has-a) | `Room --* House` | `Room ──────◆ House` | Part is created inside the whole and dies with it |
+| Dependency (uses) | `Bank ..> NotificationService` | `Bank ┄┄┄┄┄┄> NotificationService` | Used only as a method parameter, local variable or return type |
+
+**Full example**
+
+````text
+```mermaid
+classDiagram
+direction LR
+
+%% Single-line comment: Mermaid comments start with %%
+
+class InterestBearing {
+    <<interface>>
+    +double getInterestRate()
+}
+
+class AccountStatus {
+    <<enumeration>>
+    ACTIVE
+    FROZEN
+    CLOSED
+}
+
+class Account {
+    <<abstract>>
+    #String accountNumber
+    #double balance
+    #AccountStatus status
+    -List~Transaction~ transactions
+    +Account(String accountNumber)
+    +void deposit(double amount)
+    +abstract void withdraw(double amount)
+}
+
+class SavingsAccount {
+    +SavingsAccount(String accountNumber)
+    +void withdraw(double amount)
+    +double getInterestRate()
+}
+
+class Transaction {
+    -double amount
+    +Transaction(double amount)
+}
+
+class Customer {
+    -String name
+    -List~Account~ accounts
+    +Customer(String name)
+    +void addAccount(Account account)
+}
+
+class Bank {
+    -List~Customer~ customers
+    +void addCustomer(Customer customer)
+    +void sendStatement(Customer customer, NotificationService service)
+}
+
+class NotificationService {
+    +void send(Customer customer, String message)
+}
+
+SavingsAccount --|> Account
+SavingsAccount ..|> InterestBearing
+Account --> AccountStatus
+Transaction --* Account
+Customer --> Account
+Customer --o Bank
+Bank ..> NotificationService
+```
+````
+
+Rendered:
+
+```mermaid
+classDiagram
+direction LR
+
+%% Single-line comment: Mermaid comments start with %%
+
+class InterestBearing {
+    <<interface>>
+    +double getInterestRate()
+}
+
+class AccountStatus {
+    <<enumeration>>
+    ACTIVE
+    FROZEN
+    CLOSED
+}
+
+class Account {
+    <<abstract>>
+    #String accountNumber
+    #double balance
+    #AccountStatus status
+    -List~Transaction~ transactions
+    +Account(String accountNumber)
+    +void deposit(double amount)
+    +abstract void withdraw(double amount)
+}
+
+class SavingsAccount {
+    +SavingsAccount(String accountNumber)
+    +void withdraw(double amount)
+    +double getInterestRate()
+}
+
+class Transaction {
+    -double amount
+    +Transaction(double amount)
+}
+
+class Customer {
+    -String name
+    -List~Account~ accounts
+    +Customer(String name)
+    +void addAccount(Account account)
+}
+
+class Bank {
+    -List~Customer~ customers
+    +void addCustomer(Customer customer)
+    +void sendStatement(Customer customer, NotificationService service)
+}
+
+class NotificationService {
+    +void send(Customer customer, String message)
+}
+
+SavingsAccount --|> Account
+SavingsAccount ..|> InterestBearing
+Account --> AccountStatus
+Transaction --* Account
+Customer --> Account
+Customer --o Bank
+Bank ..> NotificationService
+```
 
 
 ## State Machine Diagram
