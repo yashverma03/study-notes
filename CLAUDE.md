@@ -7,10 +7,10 @@ Personal technical study notes for interview preparation.
 - `notes/` — Markdown files containing study notes, one topic per file, grouped into category folders:
   - `notes/dsa/` — data structures & algorithms notes, e.g. `dsa.md`.
   - `notes/system-design/` — system design notes, e.g. `system-design.md`.
-  - `notes/core/` — core CS fundamentals, e.g. `dbms.md`, `os.md`, `cn.md`, `oops.md`.
+  - `notes/core/` — core CS fundamentals, e.g. `database-management-system.md`, `operating-system.md`, `computer-networks.md`, `object-oriented-programming.md`.
   - `notes/tech/` — technology/language/framework notes, e.g. `java.md`, `react-js.md`, `docker.md`. This is the catch-all for anything that isn't DSA, system design, or a core CS fundamental.
   - These categories aren't fixed — if a note doesn't fit any existing category, a new category folder can be added under `notes/`.
-- `assets/` — Images and other media referenced by notes (diagrams should use Mermaid instead, see below). Mirrors the `notes/` category structure: `assets/<category>/<note-name>/`, scoped per note, containing only that note's images, e.g. `assets/tech/load-balancer-architecture/`, `assets/core/os/`, `assets/dsa/dsa/`.
+- `assets/` — Images and other media referenced by notes (diagrams should use Mermaid instead, see below). Mirrors the `notes/` category structure: `assets/<category>/<note-name>/`, scoped per note, containing only that note's images, e.g. `assets/tech/load-balancer-architecture/`, `assets/core/operating-system/`, `assets/dsa/dsa/`.
 
 ## File naming
 

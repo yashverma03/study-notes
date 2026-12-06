@@ -7,10 +7,10 @@ All notes live under [notes/](notes/), organized into four folders, with each no
 ## Structure
 
 - [core/](notes/core/) — Core CS fundamentals
-  - [Computer Networks](notes/core/cn.md)
-  - [DBMS](notes/core/dbms.md)
-  - [OOPs](notes/core/oops.md)
-  - [Operating Systems](notes/core/os.md)
+  - [Computer Networks](notes/core/computer-networks.md)
+  - [DBMS](notes/core/database-management-system.md)
+  - [OOPs](notes/core/object-oriented-programming.md)
+  - [Operating Systems](notes/core/operating-system.md)
 - [dsa/](notes/dsa/) — Data Structures & Algorithms
   - [DSA](notes/dsa/dsa.md)
 - [system-design/](notes/system-design/) — System design concepts

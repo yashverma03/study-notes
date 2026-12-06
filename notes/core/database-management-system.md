@@ -127,7 +127,7 @@ Types
 1. Physical level data independence- modify the physical schema without any alterations to the conceptual or logical schema
 2. Logical Level Data Independence- modify the logical schema without affecting the external schema or application program
 
-![](../../assets/core/dbms/data-independence-three-schema-levels.png)
+![](../../assets/core/database-management-system/data-independence-three-schema-levels.png)
 
 
 # Entity-Relationship Model (ER Model)
@@ -136,9 +136,9 @@ Types
 - Attribute: Properties that describe an entity such as StudentID, CourseName, or EmployeeEmail.
 - Relationship: A connection between entities such as "a Student enrolls in a Course".
 
-![](../../assets/core/dbms/er-model-components-overview.png)
+![](../../assets/core/database-management-system/er-model-components-overview.png)
 
-![](../../assets/core/dbms/er-diagram-symbols-table.png)
+![](../../assets/core/database-management-system/er-diagram-symbols-table.png)
 
 
 ## Entity
@@ -155,7 +155,7 @@ Types
 - It depends on a strong entity to be identified.
 - A weak entity is associated with an identifying entity (strong entity), which helps in its identification.
 
-![](../../assets/core/dbms/weak-entity-employee-dependants.png)
+![](../../assets/core/database-management-system/weak-entity-employee-dependants.png)
 
 
 ## Attributes
@@ -164,25 +164,25 @@ Types
 
 The attribute which uniquely identifies each entity in the entity set
 
-![](../../assets/core/dbms/key-attribute-roll-no.png)
+![](../../assets/core/database-management-system/key-attribute-roll-no.png)
 
 2\. Composite Attribute
 
 An attribute composed of many other attributes
 
-![](../../assets/core/dbms/composite-attribute-address.png)
+![](../../assets/core/database-management-system/composite-attribute-address.png)
 
 3\. Multivalued Attribute
 
 attribute consisting of more than one value for a given entity.
 
-![](../../assets/core/dbms/multivalued-attribute-phone-no.png)
+![](../../assets/core/database-management-system/multivalued-attribute-phone-no.png)
 
 4\. Derived Attribute
 
 An attribute that can be derived from other attributes of the entity type
 
-![](../../assets/core/dbms/derived-attribute-age.png)
+![](../../assets/core/database-management-system/derived-attribute-age.png)
 
 
 ## Cardinality
@@ -191,25 +191,25 @@ An attribute that can be derived from other attributes of the entity type
 
 When each entity in each entity set can take part only once in the relationship
 
-![](../../assets/core/dbms/one-to-one-surgeon-hod.png)
+![](../../assets/core/database-management-system/one-to-one-surgeon-hod.png)
 
 2\. One-to-Many
 
 each entity can be related to more than one entity
 
-![](../../assets/core/dbms/one-to-many-department-doctors.png)
+![](../../assets/core/database-management-system/one-to-many-department-doctors.png)
 
 3\. Many-to-One
 
 When entities in one entity set can take part only once in the relationship set and entities in other entity sets can take part more than once in the relationship set
 
-![](../../assets/core/dbms/many-to-one-surgeries-surgeon.png)
+![](../../assets/core/database-management-system/many-to-one-surgeries-surgeon.png)
 
 4\. Many-to-Many
 
 When entities in all entity sets can take part more than once in the relationship
 
-![](../../assets/core/dbms/many-to-many-employees-projects.png)
+![](../../assets/core/database-management-system/many-to-many-employees-projects.png)
 
 Many to many requires 3 tables, while other relationships requires 2 tables
 
@@ -220,7 +220,7 @@ Many to many requires 3 tables, while other relationships requires 2 tables
 
 2\. Partial Participation- The entity in the entity set may or may not participate in the relationship
 
-![](../../assets/core/dbms/total-participation-student-course.png)
+![](../../assets/core/database-management-system/total-participation-student-course.png)
 
 
 # Relational Model
@@ -417,7 +417,7 @@ series of operations that are executed together as a single unit to perform a ta
 
 Data is temporary stored in memory (buffer)
 
-![](../../assets/core/dbms/transaction-states-diagram.png)
+![](../../assets/core/database-management-system/transaction-states-diagram.png)
 
 
 ## ACID Properties
@@ -585,7 +585,7 @@ Ways to avoid
 
 process of lining the transactions and executing them one by one.
 
-![](../../assets/core/dbms/types-of-schedules-hierarchy.png)
+![](../../assets/core/database-management-system/types-of-schedules-hierarchy.png)
 
 Conflict Serializability guarantees that even though transactions run concurrently, their outcome will be identical to the result achieved if the transactions were executed one by one in a specific order.
 
@@ -612,7 +612,7 @@ Types
 - All leaf nodes of a B tree are at the same level, i.e. they have the same depth (height of the tree).
 - The keys of each node of a B tree (in case of multiple keys), should be stored in the ascending order.
 
-![](../../assets/core/dbms/b-tree-order-example.png)
+![](../../assets/core/database-management-system/b-tree-order-example.png)
 
 
 ## B+ Tree
@@ -621,7 +621,7 @@ Types
 - self-balancing
 - used by modern relational database
 
-![](../../assets/core/dbms/b-plus-tree-leaf-data-pointers.png)
+![](../../assets/core/database-management-system/b-plus-tree-leaf-data-pointers.png)
 
 
 ## B-Tree vs B+ Tree
@@ -673,7 +673,7 @@ Data Types
   - XML
   - GEOMETRY
 
-![](../../assets/core/dbms/sql-command-categories-ddl-dml-dcl-tcl.png)
+![](../../assets/core/database-management-system/sql-command-categories-ddl-dml-dcl-tcl.png)
 
 
 ## Transaction

@@ -64,7 +64,7 @@ Gateway- Connects two different systems or networks that use different protocols
 
 Network topology
 
-![](../../assets/core/cn/network-topology-types.png)
+![](../../assets/core/computer-networks/network-topology-types.png)
 
 
 ## VPN (Virtual Private Network)
@@ -79,7 +79,7 @@ Network topology
 
 Transmission Control Protocol/Internet Protocol is a four-layer networking framework
 
-![](../../assets/core/cn/osi-vs-tcp-ip-layer-mapping.png)
+![](../../assets/core/computer-networks/osi-vs-tcp-ip-layer-mapping.png)
 
 
 # OSI Model (Open Systems Interconnection)
@@ -417,7 +417,7 @@ DNS attacks
 
 Components of URL
 
-![](../../assets/core/cn/url-components-breakdown.png)
+![](../../assets/core/computer-networks/url-components-breakdown.png)
 
 Bluetooth- wireless communication technology used to exchange data over short distances (\~10 metre) between devices like smartphones, laptops, speakers, headphones, and IoT devices using radio waves
 
