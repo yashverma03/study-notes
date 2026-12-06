@@ -60,13 +60,30 @@ Spooling
 
 CPU (Central Processing Unit)- brain of the computer, plays a central role in executing processes, managing tasks, and running programs
 
-Multiprogramming- Running multiple programs on a single CPU
+Multiprogramming
 
-Multitasking- Running multiple tasks (applications) on a single CPU
+- Several programs are kept in memory at once on a single CPU; when one waits for I/O, the CPU switches to another
+- Goal: keep the CPU busy and avoid idle time
+- Example: while one program waits for a disk read, the CPU runs another program (early batch systems)
 
-Multithreading- Running multiple threads within a single task (application)
+Multitasking
 
-Multiprocessing- Running multiple processes on multiple CPUs (or cores)
+- Extension of multiprogramming: the CPU switches between tasks so fast (time-sharing) that they appear to run at the same time
+- Difference from multiprogramming: multiprogramming switches only when the running program waits for I/O; multitasking also forces a switch after a short time slice (preemption), even if the program has not blocked
+- Goal: responsiveness for the user
+- Example: listening to music, browsing the web and downloading a file at the same time on one laptop
+
+Multithreading
+
+- Running multiple threads within a single process (application); threads share the same memory
+- Goal: do several things inside one application
+- Example: a backend server (e.g. Spring Boot on Tomcat) handles each incoming request on its own thread from a thread pool, so many users are served at once from one process sharing the same memory and DB connection pool
+
+Multiprocessing
+
+- Running multiple processes at the same time on multiple CPUs (or cores), so they truly run in parallel
+- Goal: higher speed (throughput) and fault isolation, since each process has its own memory
+- Example: a backend deployed as several app instances (separate processes, e.g. 4 Node.js workers or 4 containers) behind a load balancer, so requests use all cores and one crashing instance does not take down the others
 
 Random Access Memory (RAM)
 
@@ -131,6 +148,13 @@ Interrupt
 
 
 # Process Management
+
+Process
+
+- a program in execution
+- A program is a passive file on disk (e.g. the Chrome installer); a process is that program loaded into memory and running
+- Each process has its own memory (code, data, heap, stack), a process ID (PID) and a Process Control Block (PCB) that the OS uses to track it
+- Eg: opening Chrome twice creates two separate processes from the same program
 
 
 ## Process Operations

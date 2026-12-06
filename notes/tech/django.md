@@ -2,6 +2,7 @@
 
 - [Intro](#intro)
   - [MVT (Model-View-Template)](#mvt-model-view-template)
+  - [Request and Response Cycle](#request-and-response-cycle)
   - [Signals](#signals)
   - [Middleware](#middleware)
     - [Custom middleware](#custom-middleware)
@@ -20,6 +21,19 @@ Python framework with build in ORM, templating engine, admin panel
 - Model- Data and database logic. Define the structure of your database tables. Interacts with the database via Django’s ORM.
 - View- Handles business logic. Fetches data from Models. Sends data to Templates or returns JSON responses (for APIs).
 - Template- Handles presentation — the HTML, CSS, or frontend logic. Receives data from views and displays it to the user.
+
+
+## Request and Response Cycle
+
+1. The client sends an HTTP request to the web server (e.g. Nginx), which passes it to the WSGI/ASGI server (Gunicorn, Uvicorn)
+2. Django builds an `HttpRequest` object
+3. Request middleware runs, top to bottom (security, sessions, authentication)
+4. The URL resolver matches the path in `urls.py` to a view
+5. The view runs: reads and writes data through the ORM (models), and returns an `HttpResponse` (HTML from a template, or JSON)
+6. Response middleware runs, bottom to top
+7. The response goes back through the WSGI/ASGI server and web server to the client
+
+If the view raises an exception, Django turns it into an error response (e.g. 404 or 500), which still passes back through the middleware.
 
 
 ## Signals

@@ -36,6 +36,7 @@
 - [File Handling](#file-handling)
 - [Modules and Packages](#modules-and-packages)
   - [\_\_init\_\_.py](#__init__py)
+- [GIL (Global Interpreter Lock)](#gil-global-interpreter-lock)
 
 
 # Intro
@@ -735,3 +736,20 @@ If missing (Python 3.3+):
 - Re-exports and init code are lost.
 - Some tools skip the folder, e.g. `setuptools.find_packages()`.
 - Add an empty one to be safe.
+
+
+# GIL (Global Interpreter Lock)
+
+The GIL is a lock that lets only one thread run Python code at a time, even on a multi-core CPU.
+
+Why we need it
+
+- Python's memory management (reference counting) is not thread-safe, so the GIL stops two threads from corrupting an object's count at the same time
+- It keeps single-threaded code fast and makes C extensions simpler to write
+
+How to get real multi-threading (parallelism)
+
+- Use `multiprocessing`: each process has its own interpreter and its own GIL
+- Use the free-threaded build (no GIL)
+- Use libraries that release the GIL in their C code (e.g. NumPy)
+- For I/O-bound work, normal threads or `asyncio` are enough, since the GIL is released while waiting

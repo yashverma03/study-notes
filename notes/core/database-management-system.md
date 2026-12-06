@@ -56,6 +56,7 @@
   - [WHERE Clause](#where-clause)
   - [WITH Clause](#with-clause)
   - [SELECT Query](#select-query)
+  - [SELECT ... FOR UPDATE](#select--for-update)
   - [Join](#join)
   - [Wildcard Characters](#wildcard-characters)
   - [LIKE Operator](#like-operator)
@@ -977,6 +978,24 @@ WHERE Employee.Salary > temporaryTable.averageValue;
 
 ```sql
 SELECT column1,column2.... FROM table_name ;
+```
+
+
+## SELECT ... FOR UPDATE
+
+- Reads rows and locks them (row-level exclusive lock) until the transaction ends
+- No other transaction can update or lock those rows meanwhile
+- Prevents race conditions, e.g. two requests withdrawing from the same account at once
+- Must be run inside a transaction; outside one, the lock is released immediately
+
+```sql
+BEGIN TRANSACTION;
+
+SELECT Balance FROM Accounts WHERE AccountID = 'A' FOR UPDATE;
+
+UPDATE Accounts SET Balance = Balance - 150 WHERE AccountID = 'A';
+
+COMMIT;
 ```
 
 

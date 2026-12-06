@@ -235,14 +235,20 @@ Filters vs interceptors
 | Methods | `doFilter()` | `preHandle()`, `postHandle()`, `afterCompletion()` |
 | Typical use | security, logging, CORS | authorization checks, request timing |
 
-Request flow
+Request and response flow
 
-1. Filter
-2. `DispatcherServlet`
-3. Interceptor `preHandle()`
-4. Controller
-5. Interceptor `postHandle()` and `afterCompletion()`
-6. Filter (response)
+1. The client sends an HTTP request; embedded Tomcat accepts it and assigns a worker thread
+2. Filters run (e.g. Spring Security, CORS, logging)
+3. `DispatcherServlet` receives the request
+4. `HandlerMapping` finds the controller method for the URL and HTTP method
+5. Interceptor `preHandle()` runs
+6. Arguments are prepared: `@PathVariable`, `@RequestParam`, and `@RequestBody` (JSON converted to an object by Jackson), plus `@Valid` validation
+7. The controller calls the service, which calls the repository and the database
+8. The return value is converted to JSON by an `HttpMessageConverter` (`@ResponseBody` / `@RestController`)
+9. Interceptor `postHandle()` and `afterCompletion()` run
+10. Filters run on the way out, and Tomcat sends the response to the client
+
+If an exception is thrown, `@ExceptionHandler` / `@RestControllerAdvice` turns it into an error response.
 
 AOP is different from both: it works at the method level of any Spring bean.
 
