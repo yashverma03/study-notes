@@ -42,6 +42,7 @@ Whenever a heading is added, removed, or renamed, update the Index section in th
 - Written in English only.
 - Technically accurate, using correct terminology — but concise, not over-explained.
 - Written for interview prep: prioritize what's correct, relevant, and memorable over exhaustive coverage.
+- Keep definitions and explanations short and to the point: just enough to remember and say out loud in an interview (typically a 1-2 line definition plus a few crisp bullets). Notes are for quick reference, so avoid long paragraphs, edge cases, internals, and extra detail. Add more depth only when the user explicitly asks for it.
 - Use short examples and simple analogies to make technical concepts easier to recall, without sacrificing technical accuracy.
 - Factual and technical correctness is non-negotiable: never write information you are not confident is correct, since these notes are used directly for interview preparation. When uncertain about a detail, verify it (e.g. via research) rather than guessing, or flag it clearly instead of stating it as fact.
 - Notes can be long (potentially thousands of lines); keep individual sections tight and well-scoped rather than padding them.

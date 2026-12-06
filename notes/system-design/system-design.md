@@ -19,6 +19,7 @@
     - [Types](#types-4)
   - [Reliability](#reliability)
   - [CAP Theorem](#cap-theorem)
+    - [Definitions](#definitions)
     - [Common Trade-offs](#common-trade-offs)
   - [Load Balancer](#load-balancer)
     - [Types](#types-5)
@@ -626,12 +627,32 @@ To achieve high availability:
 - Monitoring & Alerting- Continuously track system health and alert teams in real time.
 - Performance Optimization- Design systems to avoid bottlenecks and handle expected workloads efficiently.
 - Scalability- Ensure the system can grow seamlessly to handle increased demand.
+- Stateless Services- Keep sessions and data out of the instance's memory (use a shared store or token), so any instance can serve any request and can be added or replaced freely.
+- Timeouts- Set a timeout on every DB, HTTP and queue call, so a slow dependency does not hang the app.
+- Retries with Backoff- Retry temporary failures a few times with increasing delays.
+- Idempotency- Make operations safe to repeat (e.g. idempotency key on payments), so retries do not cause duplicates.
+- Circuit Breaker- After repeated failures, stop calling the broken service for a while and fail fast.
+- Fallbacks (Graceful Degradation)- Return a cached or default response when a non-critical service is down.
+- Bulkheads- Separate thread or connection pools per dependency, so one slow service cannot use up all resources.
+- Rate Limiting & Load Shedding- Reject excess requests early instead of collapsing under overload.
+- Async Processing- Move non-critical work (emails, notifications) to a queue, so its failure does not fail the user's request.
+- Health Checks & Graceful Shutdown- Expose liveness/readiness endpoints so bad instances are removed from traffic, and finish in-flight requests before stopping.
+- Zero-Downtime Deployments- Rolling deployments with backward-compatible API and DB changes.
 
 Fault tolerance
 
 - ability of a system to continue functioning correctly even when some components fail.
 - It ensures that failures do not lead to a total system breakdown, thereby maintaining availability, reliability, and data integrity
 - Enables graceful degradation rather than total failure
+
+Nines of availability
+
+| Availability | Common name | Downtime per year | Downtime per month |
+| --- | --- | --- | --- |
+| 99% | two nines | about 3.65 days | about 7.3 hours |
+| 99.9% | three nines | about 8.76 hours | about 43.8 minutes |
+| 99.99% | four nines | about 52.6 minutes | about 4.4 minutes |
+| 99.999% | five nines | about 5.3 minutes | about 26 seconds |
 
 
 ## Consistency
@@ -733,31 +754,38 @@ How to avoid Single point of Failures
 
 ## CAP Theorem
 
-- a system can only guarantee two of three properties: Consistency, Availability, and Partition Tolerance
-- Consistency- Every read receives the most recent write or an error.
-- Availability- Every request receives a (non-error) response — even if it's stale.
-- Partition Tolerance- The system continues to function despite network failures between nodes.
+CAP theorem says a distributed system (data stored on several machines) can guarantee only two of these three: Consistency, Availability and Partition Tolerance.
+### Definitions
+
+- C (Consistency)
+  - Every user sees the same, latest data. A read never returns old data (it returns the latest or an error)
+  - Example: after you transfer money, every screen and ATM must show the updated balance, never the old one
+- A (Availability)
+  - Every request gets a response, never an error or timeout, even if the data may be slightly old
+  - Example: a shopping or video app should always load, even if a product's stock count or a view count is a few seconds old
+- P (Partition Tolerance)
+  - A partition is when the network link between machines (nodes) breaks, so each one is still running but cannot reach the other. Partition tolerant means the system keeps working anyway
+  - Example: a primary database in Mumbai and a replica in Singapore lose their connection, so replication stops, yet both keep serving requests
 
 ### Common Trade-offs
 
-1\. CA System (Consistency + Availability)
+1\. CP System (Consistency + Partition Tolerance)
 
-- Does not tolerate network partitions
-- In the event of a network partition, CA systems cannot function correctly, because they can’t maintain both consistency and availability when nodes are disconnected.
-- Eg: Single-node SQL Database
-- Use case: A backend service hosted on a single virtual machine in a secure, internal network
+- Example: banking or booking application
+- Use case: ATM withdrawal or seat booking. Better to decline than to show a wrong balance or sell the same seat twice
+- Trade-off: during a network break it may refuse requests rather than return wrong data
 
-2\. CP System (Consistency + Partition Tolerance)
+2\. AP System (Availability + Partition Tolerance)
 
-- Some requests may be denied or delayed during network partitions to preserve consistency.
-- Eg: MongoDB, HBase, Redis
-- Use case: Banking Transactions. Transactions must reflect the correct balance, even if it means some users wait during network issues.
+- Example: social media or e-commerce application
+- Use case: social media feed, like count or shopping cart. Slightly old data is fine, an error page is not
+- Trade-off: during a network break it always responds, but the data may be slightly old and is synced later
 
-3\. AP System (Availability + Partition Tolerance)
+3\. CA System (Consistency + Availability)
 
-- Different nodes may have different views of the data temporarily.
-- Eg: Cassandra, Amazon DynamoDB
-- Use case: Social Media Feed / Messaging. Users expect quick responses. It's okay if posts appear slightly out of order or take time to sync.
+- Example: small single-location application, such as a local shop's billing and stock system or a company's internal payroll system running on one server
+- Use case: one machine, one copy of the data. Always correct and available, but nothing works if that one place is down
+- Trade-off: works only when there is no network break, so it is effectively a single machine, not truly distributed
 
 Concurrency
 

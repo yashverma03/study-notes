@@ -69,6 +69,7 @@
   - [Thread-safe collections](#thread-safe-collections)
   - [Locks](#locks)
     - [Types](#types-1)
+  - [Asynchronous Programming](#asynchronous-programming)
 - [File Handling](#file-handling)
 
 
@@ -1809,6 +1810,38 @@ Thread Pool
 
 - collection of pre-created, reusable threads that are kept ready to perform tasks.
 - Instead of creating a new thread every time you need to run something (which is costly in terms of memory and CPU), a thread pool maintains a fixed number of threads
+
+
+## Asynchronous Programming
+
+Asynchronous means starting a task and continuing with other work instead of waiting for it to finish. In Java it is done by running the task on another thread and collecting the result later.
+
+- `ExecutorService`: runs tasks on a pool of threads
+- `Future`: handle to the result of a task; `get()` blocks until it is ready
+- `CompletableFuture`: non-blocking, chainable async tasks (`supplyAsync`, `thenApply`, `thenCombine`, `exceptionally`)
+
+```java
+import java.util.concurrent.*;
+
+public class AsyncDemo {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        // Future: submit a task, get() blocks until the result is ready
+        Future<Integer> future = executor.submit(() -> 21 * 2);
+        System.out.println(future.get());   // 42
+
+        // CompletableFuture: run on the same executor and chain steps without blocking
+        CompletableFuture<String> cf = CompletableFuture
+            .supplyAsync(() -> "Jane Smith", executor)
+            .thenApply(String::toUpperCase)
+            .exceptionally(ex -> "unknown");
+        System.out.println(cf.join());      // JANE SMITH
+
+        executor.shutdown();
+    }
+}
+```
 
 
 # File Handling

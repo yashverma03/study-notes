@@ -10,6 +10,8 @@
   - [Build tools](#build-tools)
 - [Spring Boot Core](#spring-boot-core)
   - [How Spring Boot Works](#how-spring-boot-works)
+  - [Application Startup](#application-startup)
+  - [How Dependencies Are Resolved](#how-dependencies-are-resolved)
   - [Common Modules](#common-modules)
   - [Configuration and Profiles](#configuration-and-profiles)
   - [REST API](#rest-api)
@@ -98,8 +100,16 @@ Circular dependency: bean A needs bean B and B needs A.
 
 ## Bean
 
+A bean is a Java object that is created, wired and managed by the Spring container instead of by your own code.
+
 - object managed by the Spring IoC Container
 - Spring creates, initialises, injects dependencies and destroys it when application stops
+- An object created with `new` in your own code is a plain object, not a bean
+
+How a bean is created (registered)
+
+1. Annotate your own class with a stereotype annotation (`@Component`, `@Service`, `@Repository`, `@Controller`); `@ComponentScan` finds it
+2. Auto-configuration: Spring Boot registers beans for you based on the classpath (e.g. `DataSource`, `ObjectMapper`)
 
 Life Cycle
 
@@ -272,6 +282,33 @@ public class DemoApplication {
     }
 }
 ```
+
+
+## Application Startup
+
+What happens when `SpringApplication.run()` is called from `main()`, in order:
+
+1. Load the environment: config (`application.properties`/`yml`, environment variables, command-line args) and active profiles
+2. Create the `ApplicationContext` (the IoC container)
+3. Scan and auto-configure: `@ComponentScan` finds your beans and `@EnableAutoConfiguration` adds the ones the classpath needs (filtered by `@Conditional`); these are only bean definitions (recipes), not objects yet
+4. Create the singleton beans: inject dependencies, run `@PostConstruct`, wrap in proxies where needed (`@Transactional`, `@Async`, AOP)
+5. Start the embedded web server (Tomcat) with the `DispatcherServlet`, which begins accepting requests
+6. Run `CommandLineRunner` and `ApplicationRunner` beans, then `ApplicationReadyEvent` is published and the app is ready
+
+
+## How Dependencies Are Resolved
+
+Bean dependencies (by the Spring container)
+
+1. Scan: `@ComponentScan` finds all classes like `@Service` and `@Component`, and Spring records each as a bean definition (a recipe, no object yet)
+2. Read the constructors: each bean's constructor parameters show what it depends on
+3. Build in order: Spring creates each bean, and if a dependency is not created yet, it creates that first, so the order comes from the dependencies, not from the file order
+4. Inject: the ready dependency is passed into the constructor
+
+Example: `OrderController` needs `OrderService`, which needs `PaymentService`. Spring builds `PaymentService`, then `OrderService`, then `OrderController`.
+
+- Lookup is by type; if several match, `@Primary` or `@Qualifier` decides
+- No match fails at startup (`NoSuchBeanDefinitionException`)
 
 
 ## Common Modules
@@ -542,8 +579,8 @@ public class FullAopExample {
             returning = "result"
     )
     public void afterReturningAdvice(JoinPoint jp, Object result) {
-        System.out.println("✔️ @AfterReturning: Method = " 
-                           + jp.getSignature().getName() 
+        System.out.println("✔️ @AfterReturning: Method = "
+                           + jp.getSignature().getName()
                            + ", Result = " + result);
     }
 
@@ -553,7 +590,7 @@ public class FullAopExample {
             throwing = "ex"
     )
     public void afterThrowingAdvice(JoinPoint jp, Exception ex) {
-        System.out.println("❌ @AfterThrowing: Method = " 
+        System.out.println("❌ @AfterThrowing: Method = "
                            + jp.getSignature().getName()
                            + ", Exception = " + ex.getMessage());
     }
