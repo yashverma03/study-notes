@@ -871,7 +871,8 @@ System.out.println(square.apply(5));    // 25
 
 # Enum
 
-Fixed set of named constants. Constants are compared with `==`, and an enum can also have fields, a constructor and methods.
+- Fixed set of named constants. Constants are compared with `==`, and an enum can also have fields, a constructor and methods.
+- Fields are `final` and the constructor is always private, so there are no setters and no `new`
 
 ```java
 enum Day { MON, TUE, WED }
@@ -890,31 +891,45 @@ Day d = Day.TUE;
 Use in a `switch`
 
 ```java
-switch (d) {
-    case MON -> System.out.println("Monday");
-    case TUE -> System.out.println("Tuesday");
-    default -> System.out.println("Other");
+static String dayName(Day d) {
+    switch (d) {
+        case MON:
+            return "Monday";
+        case TUE:
+            return "Tuesday";
+        default:
+            return "Other";
+    }
 }
 ```
 
-Enum with a field
+Enum with fields
 
 ```java
-enum Level {
-    LOW(1), MEDIUM(5), HIGH(10);
+enum HttpStatus {
+    OK(200, "OK"),
+    NOT_FOUND(404, "Not Found"),
+    SERVER_ERROR(500, "Internal Server Error");
 
-    private final int value;
+    private final int code;
+    private final String message;
 
-    Level(int value) {
-        this.value = value;
+    HttpStatus(int code, String message) {
+        this.code = code;
+        this.message = message;
     }
 
-    int getValue() {
-        return value;
+    int getCode() {
+        return code;
+    }
+
+    String getMessage() {
+        return message;
     }
 }
 
-Level.HIGH.getValue();   // 10
+HttpStatus.NOT_FOUND.getCode();      // 404
+HttpStatus.NOT_FOUND.getMessage();   // Not Found
 ```
 
 
@@ -1397,7 +1412,7 @@ public class Main {
         // Lambda to add two numbers
         Adder add = (a, b) -> a + b;
 
-        System.out.println(add.add(5, 7));  
+        System.out.println(add.add(5, 7));
         // Output: 12
     }
 }
