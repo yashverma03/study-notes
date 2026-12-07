@@ -229,7 +229,9 @@ print(list(result))  # Output: [5, 7, 9]
 
 applies a function cumulatively to an iterable, reducing it to a single value
 
-reduce(function, iterable\[, initializer\])
+```python
+reduce(function, iterable[, initializer])
+```
 
 ```python
 from functools import reduce
@@ -508,7 +510,9 @@ immutable ordered collection of elements
 
 ## List Comprehension
 
-\[expression for item in iterable if condition\]
+```python
+[expression for item in iterable if condition]
+```
 
 - expression → the value to store in the list
 - item → variable representing each element in the iterable

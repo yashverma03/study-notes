@@ -2615,9 +2615,9 @@ Node sortedArrayToBST(int[] arr) {
 - Min Heap- every parent node is less than or equal to its children
 - Heapify- process to rearrange the elements to maintain the property of heap data structure
 - Positions:
-  - Parent = arr\[(i-1)/2\]
-  - Left child = arr\[(2\*i)+1\]
-  - Right child = arr\[(2\*i)+2\]
+  - Parent = `arr[(i-1)/2]`
+  - Left child = `arr[(2*i)+1]`
+  - Right child = `arr[(2*i)+2]`
 
 ```java
 class MaxHeap {
