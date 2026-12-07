@@ -10,7 +10,7 @@
   - [range()](#range)
   - [Generators](#generators)
   - [\*args](#args)
-  - [\\kwargs](#kwargs)
+  - [\*\*kwargs](#kwargs)
   - [Lambda](#lambda)
   - [map()](#map)
   - [reduce()](#reduce)
@@ -20,12 +20,17 @@
   - [@staticmethod](#staticmethod)
   - [@classmethod](#classmethod)
   - [@property](#property)
+- [Math](#math)
 - [Data Structures](#data-structures)
   - [String](#string)
   - [List / Array](#list--array)
   - [Tuple](#tuple)
   - [Dictionary](#dictionary)
+  - [Sorted Dictionary](#sorted-dictionary)
   - [Set](#set)
+  - [Sorted Set](#sorted-set)
+  - [Queue and Deque](#queue-and-deque)
+  - [Priority Queue](#priority-queue)
   - [List Comprehension](#list-comprehension)
 - [OOP](#oop)
   - [Encapsulation](#encapsulation)
@@ -120,7 +125,7 @@ Logical operators- and, or, not
 
 Numeric: int, float, complex
 
-Sequence: string, list, tuple
+Sequence: str, list, tuple, range
 
 Mapping: dict
 
@@ -128,7 +133,7 @@ Boolean: bool
 
 Set: set, frozenset
 
-None: none
+None: NoneType (its only value is `None`)
 
 
 # Functions
@@ -146,7 +151,7 @@ range(start, stop, step)
 - special type of function that let you generate values one-by-one instead of creating and storing the entire result in memory
 - use yield keyword
 - Produces one value at a time
-- Memory efficient- Does not store all values in memory. Faster for large data
+- Memory efficient- Does not store all values in memory
 
 ```python
 def my_gen():
@@ -188,9 +193,10 @@ def introduce(**kwargs):
 introduce(name="John", age=23, city="Delhi")
 ```
 
-Pass by Reference- Mutable objects (list, dict)
+Argument passing (applies to all functions): Python passes object references by value.
 
-Pass by Value- Immutable objects (integers, strings, tuples)
+- Mutating a mutable object (list, dict) inside a function is visible to the caller.
+- Reassigning the parameter never affects the caller.
 
 
 ## Lambda
@@ -206,7 +212,7 @@ add = lambda x, y: x + y
 
 map(function, iterable)
 
-Returns a map object, convert to list, tuple, dict
+Returns a lazy map object; convert it with `list()`, `tuple()` or `set()`
 
 ```python
 def square(x):
@@ -321,7 +327,7 @@ say_hi()  # prints Hi 3 times
 
 ## @staticmethod
 
-define a method that doesn't operate on an instance of class (i.e., it doesn't use self). Static methods are called on class itself, not on an instance of class.
+define a method that doesn't operate on an instance of class (i.e., it doesn't use self). Static methods are usually called on the class itself, though calling them on an instance also works.
 
 ```python
 class MathOperations:
@@ -391,6 +397,34 @@ print(c.area)
 ```
 
 
+# Math
+
+| Operation | Syntax |
+| --- | --- |
+| Absolute value | `abs(-5)` |
+| Max / min | `max(3, 7)` / `min(3, 7)` |
+| Sum of an iterable | `sum([1, 2, 3])` |
+| Power | `2 ** 10` or `pow(2, 10)` |
+| Modular power | `pow(2, 10, 1000000007)` |
+| Square root | `math.sqrt(16)` |
+| Integer square root (rounded down) | `math.isqrt(17)` |
+| Cube root (3.11+) | `math.cbrt(27)` |
+| Round up / down | `math.ceil(4.1)` / `math.floor(4.9)` |
+| Round to nearest (ties go to the even number) | `round(4.5)` gives `4` |
+| Division / floor division | `7 / 2` gives `3.5`<br>`7 // 2` gives `3` |
+| Remainder (takes the sign of the divisor) | `-7 % 2` gives `1` |
+| Quotient and remainder | `divmod(7, 2)` |
+| GCD / LCM (`lcm` is 3.9+) | `math.gcd(12, 18)` / `math.lcm(4, 6)` |
+| Natural log / base 10 / base 2 | `math.log(x)` / `math.log10(x)` / `math.log2(x)` |
+| `e` to the power x | `math.exp(1)` |
+| Infinity | `float("inf")` / `float("-inf")`<br>`math.inf` / `-math.inf` |
+| Constants | `math.pi`, `math.e` |
+| Random float in `[0.0, 1.0)` | `random.random()` (`import random`) |
+| Random integer, both ends included | `random.randint(1, 10)` |
+
+Python integers have arbitrary precision, so they don't overflow.
+
+
 # Data Structures
 
 
@@ -405,7 +439,7 @@ Immutable
 | Removes leading and trailing whitespaces | `s.strip()` |
 | Replaces all occurrences of old with new | `s.replace(old, new)` |
 | Splits string into a list by separator | `s.split(sep)` |
-| Joins list of strings into a single string with separator | `s.join(list)` |
+| Joins list of strings into a single string with separator | `sep.join(list)` |
 | Returns index of first occurrence of substring, -1 if not found | `s.find(sub)` |
 | Returns number of occurrences of substring | `s.count(sub)` |
 | Access a substring or range (slicing) | `s[start:end:step]` |
@@ -466,7 +500,7 @@ immutable ordered collection of elements
 ## Dictionary
 
 - stores the value in key: value pairs
-- Values in a dictionary can be of any data type and can be duplicated, whereas keys can't be repeated and must be immutable
+- Values in a dictionary can be of any data type and can be duplicated, whereas keys can't be repeated and must be hashable (e.g. `str`, `int`, a tuple of hashable values)
 - Internally uses hashing
 
 | Operation | Syntax |
@@ -474,8 +508,8 @@ immutable ordered collection of elements
 | Create a dictionary | `d = {"a": 1, "b": 2}` |
 | Create an empty dictionary | `d = {}` or `d = dict()` |
 | Access value by key | `d["a"]` |
-| Safely get a value from a dictionary without throwing an error | `d.get(“a”, None)` |
-| Check if key exists | `"name" in data` |
+| Safely get a value from a dictionary without throwing an error | `d.get("a", None)` |
+| Check if key exists | `"a" in d` |
 | Add or update key-value pair | `d["c"] = 3` |
 | Remove key-value pair | `del d["a"]` |
 | Iterate over keys | `for key in d:`<br>`    print(key)` |
@@ -484,6 +518,27 @@ immutable ordered collection of elements
 | Remove and return value for a key | `d.pop("a")` |
 | Remove and return last inserted item | `d.popitem()` |
 | Clear all items | `d.clear()` |
+
+
+## Sorted Dictionary
+
+| Operation | Syntax |
+| --- | --- |
+| Import | `from sortedcontainers import SortedDict` |
+| Create | `sd = SortedDict()` |
+| Add or update | `sd[key] = value` |
+| Get value | `sd.get(key)` |
+| Remove key | `del sd[key]` or `sd.pop(key)` |
+| Check if key exists | `key in sd` |
+| Smallest / largest entry | `sd.peekitem(0)` / `sd.peekitem(-1)` |
+| Remove and return smallest / largest entry | `sd.popitem(0)` / `sd.popitem()` |
+| Key at index `i` | `sd.peekitem(i)[0]` |
+| Index of first key `>= k` (ceiling) | `sd.bisect_left(k)` |
+| Index of first key `> k` (higher) | `sd.bisect_right(k)` |
+| Index of last key `<= k` (floor) | `sd.bisect_right(k) - 1` |
+| Index of last key `< k` (lower) | `sd.bisect_left(k) - 1` |
+| Iterate in key order | `for key, value in sd.items():` |
+| Size | `len(sd)` |
 
 
 ## Set
@@ -506,6 +561,63 @@ immutable ordered collection of elements
 | Remove and return an arbitrary element | `s.pop()` |
 | Clear all elements | `s.clear()` |
 | Creates a shallow copy | `s.copy()` |
+
+
+## Sorted Set
+
+Python has no built-in sorted set. Use `SortedSet` from the third-party `sortedcontainers` package (`pip install sortedcontainers`).
+
+| Operation | Syntax |
+| --- | --- |
+| Import | `from sortedcontainers import SortedSet` |
+| Create | `ss = SortedSet()` or `ss = SortedSet([3, 1, 2])` |
+| Add element | `ss.add(x)` |
+| Remove element (no error if not found) | `ss.discard(x)` |
+| Check membership | `x in ss` |
+| Smallest / largest | `ss[0]` / `ss[-1]` |
+| Remove and return smallest / largest | `ss.pop(0)` / `ss.pop()` |
+| Index of first element `>= x` (ceiling) | `ss.bisect_left(x)` |
+| Index of first element `> x` (higher) | `ss.bisect_right(x)` |
+| Index of last element `<= x` (floor) | `ss.bisect_right(x) - 1` |
+| Index of last element `< x` (lower) | `ss.bisect_left(x) - 1` |
+| Iterate over a value range (inclusive) | `for v in ss.irange(low, high):` |
+| Size | `len(ss)` |
+
+
+## Queue and Deque
+
+| Operation | Syntax |
+| --- | --- |
+| Import | `from collections import deque` |
+| Create | `q = deque()` or `q = deque([1, 2, 3])` |
+| Enqueue (add at end) | `q.append(x)` |
+| Dequeue (remove from front) | `q.popleft()` |
+| Add at front | `q.appendleft(x)` |
+| Remove from end | `q.pop()` |
+| Peek front / end | `q[0]` / `q[-1]` |
+| Check if empty | `not q` |
+| Size | `len(q)` |
+| Clear | `q.clear()` |
+
+
+## Priority Queue
+
+Use `heapq`, which keeps a normal `list` as a binary min-heap. Push and pop are O(log n), peek is O(1).
+
+| Operation | Syntax |
+| --- | --- |
+| Import | `import heapq` |
+| Create an empty heap | `h = []` |
+| Convert a list into a heap, O(n) | `heapq.heapify(h)` |
+| Add element | `heapq.heappush(h, x)` |
+| Remove and return min | `heapq.heappop(h)` |
+| Peek min | `h[0]` |
+| Push, then pop min | `heapq.heappushpop(h, x)` |
+| Pop min, then push | `heapq.heapreplace(h, x)` |
+| Max-heap (any version): negate values | `heapq.heappush(h, -x)`<br>`-heapq.heappop(h)` |
+| Max-heap (3.14+) | `heapq.heapify_max(h)`<br>`heapq.heappush_max(h, x)`<br>`heapq.heappop_max(h)` |
+| `k` largest / smallest | `heapq.nlargest(k, l)` / `heapq.nsmallest(k, l)` |
+| Size | `len(h)` |
 
 
 ## List Comprehension
@@ -581,7 +693,7 @@ car2.drive()        # Output: Honda Civic is driving
 ```python
 class BankAccount:
     def __init__(self, balance):
-        self.__balance = balance  # private attribute
+        self.__balance = balance  # "private" by name mangling
 
     def deposit(self, amount):
         self.__balance += amount
@@ -592,7 +704,7 @@ class BankAccount:
 acc = BankAccount(1000)
 acc.deposit(500)
 print(acc.get_balance())  # Output: 1500
-# print(acc.__balance)    ❌ Error: cannot access private attribute
+# print(acc.__balance)    ❌ AttributeError (stored as acc._BankAccount__balance)
 ```
 
 
@@ -686,8 +798,6 @@ raise Exception("Error message")
 # File Handling
 
 ```python
-import os
-
 # 1. Create and write to a file
 file_name = "example.txt"
 with open(file_name, "w") as f:  # 'w' mode creates the file
