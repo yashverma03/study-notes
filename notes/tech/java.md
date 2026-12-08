@@ -36,6 +36,8 @@
     - [5. BiFunction\<T, U, R>](#5-bifunctiont-u-r)
     - [6. BinaryOperator\<T>](#6-binaryoperatort)
     - [7. UnaryOperator\<T>](#7-unaryoperatort)
+    - [8. Runnable](#8-runnable)
+    - [9. Callable\<V>](#9-callablev)
   - [Marker Interface](#marker-interface)
 - [Enum](#enum)
 - [Record](#record)
@@ -856,6 +858,47 @@ T → T
 UnaryOperator<Integer> square = n -> n * n;
 System.out.println(square.apply(5));    // 25
 ```
+
+### 8. Runnable
+
+Takes no input, returns nothing. Used to pass a block of code to run later, or to a thread.
+
+```java
+Runnable task = () -> System.out.println("Hello");
+task.run();                 // runs on the current thread
+new Thread(task).start();   // runs on a new thread
+```
+
+Passing code to a method, so that the method decides when to run it:
+
+```java
+static void runSafely(Runnable action) {
+    try {
+        action.run();
+    } catch (IllegalStateException e) {
+        System.out.println("Rejected: " + e.getMessage());
+    }
+}
+
+runSafely(() -> {
+    throw new IllegalStateException("Out of stock");
+});   // Rejected: Out of stock
+```
+
+### 9. Callable\<V>
+
+Takes no input, returns a value, and can throw checked exceptions. Usually submitted to an `ExecutorService`.
+
+```java
+Callable<Integer> sum = () -> 5 + 3;
+
+try (ExecutorService executor = Executors.newSingleThreadExecutor()) {
+    Future<Integer> result = executor.submit(sum);
+    System.out.println(result.get());   // 8
+}
+```
+
+`result.get()` waits for the task, and throws `InterruptedException` or `ExecutionException`, so the enclosing method must catch or declare them.
 
 
 ## Marker Interface

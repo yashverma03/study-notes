@@ -70,6 +70,8 @@
   - [Strategy Design Pattern](#strategy-design-pattern)
   - [State Design Pattern](#state-design-pattern)
 - [LLD questions](#lld-questions)
+  - [LLD Approach](#lld-approach)
+  - [LLD Checklist](#lld-checklist)
   - [Parking Lot](#parking-lot)
   - [Vending Machine](#vending-machine)
   - [Elevator](#elevator)
@@ -2864,10 +2866,58 @@ class Main {
 
 # LLD questions
 
-- Requirements (functional & non-functional requirements)
-- Identify Core Entities and Responsibilities, break the system into real-world objects
-- UML class diagram and define Relationships
-- Apply OOP Principles, use SOLID and design patterns
+
+## LLD Approach
+
+Five steps for a round of about 60 minutes.
+
+1. **Requirements** (5 min)
+   - Functional requirements as actions (verbs), e.g. select, pay, cancel, restock
+   - Constraints and assumptions: in-memory, single user, concurrency, what is out of scope
+2. **Flows** (10 min)
+   - Write each use case step by step: who calls what, what changes, what is returned
+   - Cover success and failure paths, and which actions are allowed in which state
+3. **Design** (10 min)
+   - Entities (nouns) that hold data; drop any that no requirement needs
+   - Data lives with its owner: `Map` for lookup by key, `List` for ordered items, `Set` for unique items
+   - A method goes in the class that has the data it needs
+   - One orchestrator class (e.g. `ParkingLot`, `VendingMachine`) runs the flows
+   - `enum` for fixed values, interface only where behaviour varies or will grow
+   - Draw the UML class diagram with relationships; apply SOLID and patterns only where they fit
+4. **Code** (30 min)
+   - Enums, then entities, interfaces, orchestrator and `main`
+   - Core flow first, then admin and extra features
+   - In each method: validate, check state, then change data
+   - In `main`:
+     - Create the orchestrator and add sample data
+     - Call every public method at least once
+     - Run each success flow, then each failure case inside `try`/`catch`
+     - Run two transactions in a row, and print the results
+5. **Dry run** (5 min)
+   - Trace one success and one failure case aloud, using the checklist
+   - State the trade-offs and what you would add with more time
+
+
+## LLD Checklist
+
+Go through these before saying the solution is done.
+
+- **Requirements**: each one maps to a method that works and is called from `main`
+- **Input**: `null`, empty, zero, negative, unknown ID, duplicate entry
+- **State**: method called in the wrong order, called twice, or in the middle of another operation
+- **Limits**: empty, full, out of stock, insufficient balance, last item
+- **Failures**
+  - All checks happen before any data changes (no partial updates)
+  - After a failure the state is valid, and the user can retry or cancel
+- **Cleanup**: temporary data (selection, balance, lock) is cleared after success and cancel
+- **Money**: `long` in the smallest unit or `BigDecimal`, never `double`; handle change and refunds
+- **Concurrency** (if multiple users): no double booking or lost updates, thread-safe access to shared data
+- **Encapsulation**: private fields, no direct exposure of internal lists or maps
+- **Exceptions**
+  - `IllegalArgumentException` for bad input, `IllegalStateException` for a wrong-time call
+  - No empty `catch` blocks
+- **Extensibility**: a new type (payment, vehicle, fee) means a new class, and every interface is implemented and used
+- **Clean code**: clear names, no unused parameters, debug prints or duplicate logic
 
 
 ## Parking Lot
