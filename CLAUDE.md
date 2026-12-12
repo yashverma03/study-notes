@@ -61,6 +61,8 @@ Whenever a heading is added, removed, or renamed, update the Index section in th
 
 - Prefer Mermaid diagrams (fenced ```mermaid blocks) over static images for flowcharts, sequence diagrams, class diagrams, etc.
 - Use the `assets/` folder only for images that can't reasonably be expressed as a Mermaid diagram.
+- Mermaid `classDiagram`: do not add a `direction` line (no `direction LR`/`TB`); always use the default layout (top to bottom).
+- Mermaid `flowchart`: use the default layout (top to bottom): write bare `flowchart` with no `TD`/`TB`. Use `flowchart LR` only when the flow is a short linear pipeline or must sit side by side (e.g. a bipartite graph); subgraph `direction` lines are allowed only when needed to override the parent.
 
 ### UML class diagrams
 

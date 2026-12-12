@@ -1450,7 +1450,6 @@ Visibility Notation
 
 ```mermaid
 classDiagram
-    direction LR
     %% classes and relationships go here
 ```
 
@@ -1482,7 +1481,6 @@ classDiagram
 ````text
 ```mermaid
 classDiagram
-direction LR
 
 %% Single-line comment: Mermaid comments start with %%
 
@@ -1551,7 +1549,6 @@ Rendered:
 
 ```mermaid
 classDiagram
-direction LR
 
 %% Single-line comment: Mermaid comments start with %%
 

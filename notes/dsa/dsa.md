@@ -1923,7 +1923,7 @@ Properties
 Complete Binary Tree- all the levels are completely filled except possibly the last level and the last level has all keys as left as possible
 
 ```mermaid
-flowchart TD
+flowchart
     A((12)) --> B((8))
     A --> C((18))
     B --> D((5))
@@ -1933,7 +1933,7 @@ flowchart TD
 Perfect Binary Tree- all the internal nodes have two children and all leaf nodes are at the same level.
 
 ```mermaid
-flowchart TD
+flowchart
     A((18)) --> B((15))
     A --> C((30))
     B --> D((40))
@@ -1947,7 +1947,7 @@ Balanced Binary Tree- difference between the height of the left and the right su
 Depth of a node (d) = \|height of left child - height of right child\|
 
 ```mermaid
-flowchart TD
+flowchart
     subgraph BAL["Balanced Binary Tree with depth at each level indicated"]
         B0(("0<br>d=1")) --> B1(("1<br>d=0"))
         B0 --> B2(("2<br>d=0"))
@@ -1966,7 +1966,7 @@ flowchart TD
 Full Binary Tree- binary tree with either zero or two child nodes for each node
 
 ```mermaid
-flowchart TD
+flowchart
     A((12)) --> B((8))
     A --> C((18))
     B --> D((5))
@@ -1988,7 +1988,7 @@ Left Skewed        Right Skewed
 N-ary Tree- each node can have at most N children
 
 ```mermaid
-flowchart TD
+flowchart
     N0((0)) --> N1((1))
     N0 --> N2((2))
     N0 --> N3((3))
@@ -3034,7 +3034,7 @@ flowchart LR
 Directed Acyclic Graph (DAG)- A Directed Graph that does not contain any cycle
 
 ```mermaid
-flowchart TD
+flowchart
     D3((3)) --> D5((5))
     D3 --> D1((1))
     D5 --> D4((4))
