@@ -1383,20 +1383,18 @@ Shows classes, attributes, methods, and relationships (inheritance, composition,
 
 Focus on Inheritance, Association and Interface implementation
 
-```text
-+---------------------------------------------------------------------------+
-|                                BankAccount                                |
-+---------------------------------------------------------------------------+
-| - String accountNumber                                                    |
-| - String accountHolder                                                    |
-| - double balance                                                          |
-+---------------------------------------------------------------------------+
-| + BankAccount(String accountNumber, String accountHolder, double balance) |
-| + void deposit(double amount)                                             |
-| + boolean withdraw(double amount)                                         |
-| + double getBalance()                                                     |
-| + void printDetails()                                                     |
-+---------------------------------------------------------------------------+
+```mermaid
+classDiagram
+    class BankAccount {
+        -String accountNumber
+        -String accountHolder
+        -double balance
+        +BankAccount(String accountNumber, String accountHolder, double balance)
+        +void deposit(double amount)
+        +boolean withdraw(double amount)
+        +double getBalance()
+        +void printDetails()
+    }
 ```
 
 Visibility Notation
@@ -2922,83 +2920,70 @@ Go through these before saying the solution is done.
 
 ## Parking Lot
 
-```text
-+---------------------------------+
-|           <<abstract>>          |
-|             Vehicle             |
-+---------------------------------+
-| -String plate                   |
-+---------------------------------+
-| +Vehicle(String plate)          |
-| +abstract VehicleType getType() |
-| +String getPlate()              |
-+---------------------------------+
-        ▲
-   +----+----+
-   |         |
-+--------+ +-------+
-|  Bike  | |  Car  |
-+--------+ +-------+
-| +VehicleType getType() |
-+------------------------+
+```mermaid
+classDiagram
+    class Vehicle {
+        <<abstract>>
+        -String plate
+        +Vehicle(String plate)
+        +abstract VehicleType getType()
+        +String getPlate()
+    }
+    class Bike {
+        +VehicleType getType()
+    }
+    class Car {
+        +VehicleType getType()
+    }
+    Vehicle <|-- Bike
+    Vehicle <|-- Car
 
-+-----------------------+
-|          Slot         |
-+-----------------------+
-| -int id               |
-| -SlotStatus status    |
-| -Vehicle vehicle      |
-+-----------------------+
-| +Slot(int id)         |
-| +boolean isFree()     |
-| +void park(Vehicle v) |
-| +void unpark()        |
-| +int getId()          |
-| +Vehicle getVehicle() |
-+-----------------------+
+    class Slot {
+        -int id
+        -SlotStatus status
+        -Vehicle vehicle
+        +Slot(int id)
+        +boolean isFree()
+        +void park(Vehicle v)
+        +void unpark()
+        +int getId()
+        +Vehicle getVehicle()
+    }
 
-+----------------------------------------------------------------+
-|                          <<abstract>>                          |
-|                          FeeStrategy                           |
-+----------------------------------------------------------------+
-| +abstract BigDecimal calculateFee(Instant entry, Instant exit) |
-+----------------------------------------------------------------+
-        ▲
-   +----+----+
-   |         |
-+----------+ +----------+
-|  BikeFee | |  CarFee  |
-+----------+ +----------+
-| +BigDecimal calculateFee(Instant entry, Instant exit) |
-+-------------------------------------------------------+
+    class FeeStrategy {
+        <<abstract>>
+        +abstract BigDecimal calculateFee(Instant entry, Instant exit)
+    }
+    class BikeFee {
+        +BigDecimal calculateFee(Instant entry, Instant exit)
+    }
+    class CarFee {
+        +BigDecimal calculateFee(Instant entry, Instant exit)
+    }
+    FeeStrategy <|-- BikeFee
+    FeeStrategy <|-- CarFee
 
-+-----------------------------------+
-|               Ticket              |
-+-----------------------------------+
-| -int id                           |
-| -String plate                     |
-| -int slotId                       |
-| -Instant entryTime                |
-+-----------------------------------+
-| +Ticket(String plate, int slotId) |
-| +int getId()                      |
-| +String getPlate()                |
-| +int getSlotId()                  |
-| +Instant getEntryTime()           |
-+-----------------------------------+
+    class Ticket {
+        -int id
+        -String plate
+        -int slotId
+        -Instant entryTime
+        +Ticket(String plate, int slotId)
+        +int getId()
+        +String getPlate()
+        +int getSlotId()
+        +Instant getEntryTime()
+    }
 
-+--------------------------------------------+
-|                 ParkingLot                 |
-+--------------------------------------------+
-| -List<Slot> slots                          |
-| -Map<Integer, TicketEntry> tickets         |
-+--------------------------------------------+
-| +ParkingLot(int numSlots)                  |
-| +Ticket park(Vehicle v)                    |
-| +void unpark(int ticketId)                 |
-| +void showAvailableSlots()                 |
-| -FeeStrategy getStrategy(VehicleType type) |
-+--------------------------------------------+
+    class ParkingLot {
+        -List~Slot~ slots
+        -Map~Integer, TicketEntry~ tickets
+        +ParkingLot(int numSlots)
+        +Ticket park(Vehicle v)
+        +void unpark(int ticketId)
+        +void showAvailableSlots()
+        -FeeStrategy getStrategy(VehicleType type)
+    }
 ```
 
 ```java
@@ -3278,55 +3263,41 @@ class Main {
 
 ## Vending Machine
 
-```text
-+---------------------------------------------+
-|                     Item                    |
-+---------------------------------------------+
-| - String name                               |
-| - int price                                 |
-| - int quantity                              |
-+---------------------------------------------+
-| +Item(String name, int price, int quantity) |
-+---------------------------------------------+
+```mermaid
+classDiagram
+    class Item {
+        -String name
+        -int price
+        -int quantity
+        +Item(String name, int price, int quantity)
+    }
+    class Inventory {
+        -HashMap~String, Item~ items
+        +void addItem(String code, Item item)
+        +boolean isAvailable(String code)
+        +int getPrice(String code)
+        +String getName(String code)
+        +void dispenseItem(String code)
+        +void showInventory()
+    }
+    Item <-- Inventory : used in
 
-        ▲
-        | used in
-        |
-+---------------------------------------+
-|               Inventory               |
-+---------------------------------------+
-| - HashMap<String, Item> items         |
-+---------------------------------------+
-| +void addItem(String code, Item item) |
-| +boolean isAvailable(String code)     |
-| +int getPrice(String code)            |
-| +String getName(String code)          |
-| +void dispenseItem(String code)       |
-| +void showInventory()                 |
-+---------------------------------------+
+    class PaymentProcessor {
+        -int currentBalance
+        +void insertCash(int amount)
+        +boolean verifyPayment(int price)
+        +void deductAmount(int amount)
+        +void refund()
+        +int getBalance()
+    }
 
-+-----------------------------------+
-|          PaymentProcessor         |
-+-----------------------------------+
-| - int currentBalance              |
-+-----------------------------------+
-| +void insertCash(int amount)      |
-| +boolean verifyPayment(int price) |
-| +void deductAmount(int amount)    |
-| +void refund()                    |
-| +int getBalance()                 |
-+-----------------------------------+
-
-+-------------------------------+
-|         VendingMachine        |
-+-------------------------------+
-| - Inventory inventory         |
-| - PaymentProcessor payment    |
-+-------------------------------+
-| +void displayItems()          |
-| +void insertCash(int amount)  |
-| +void selectItem(String code) |
-+-------------------------------+
+    class VendingMachine {
+        -Inventory inventory
+        -PaymentProcessor payment
+        +void displayItems()
+        +void insertCash(int amount)
+        +void selectItem(String code)
+    }
 ```
 
 ```java
@@ -3511,75 +3482,55 @@ final class Main {
 
 ## Elevator
 
-```text
-+---------------------+
-|        Person       |
-+---------------------+
-| - destinationFloor  |
-| - weight            |
-+---------------------+
-
-+-----------------------+
-|     ExternalPanel     |
-+-----------------------+
-| - boolean upPressed   |
-| - boolean downPressed |
-+-----------------------+
-| +void pressUp()       |
-| +void pressDown()     |
-| +void reset()         |
-+-----------------------+
-
-+------------------------------+
-|        InternalPanel         |
-+------------------------------+
-| - Set<Integer> floorButtons  |
-+------------------------------+
-| +void pressFloor(int floor)  |
-| +void resetFloor(int floor)  |
-| +boolean hasRequests()       |
-+------------------------------+
-
-+--------------------------------------------------+
-|                     Display                      |
-+--------------------------------------------------+
-| +void showStatus(int floor, Direction direction) |
-+--------------------------------------------------+
-
-+------------------------------------------------------+
-|                       Elevator                       |
-+------------------------------------------------------+
-| - int id                                             |
-| - int currentFloor                                   |
-| - Direction direction                                |
-| - DoorStatus door                                    |
-| - int currentWeight                                  |
-| - List<Person> passengers                            |
-| - InternalPanel internalPanel                        |
-| - Display display                                    |
-+------------------------------------------------------+
-| +void step()                                         |
-| +void addRequest(int floor)                          |
-| +void boardPassenger(Person p)                       |
-| +boolean isFull(int weight)                          |
-| +void openDoor()                                     |
-| +void closeDoor()                                    |
-| +void unloadPassengers()                             |
-| +int getCurrentFloor()                               |
-| +int getId()                                         |
-| +boolean canServiceRequest(int floor, Direction dir) |
-+------------------------------------------------------+
-
-+-------------------------------------------------+
-|                  ElevatorSystem                 |
-+-------------------------------------------------+
-| - List<Elevator> elevators                      |
-| - List<ExternalPanel> floorPanels               |
-+-------------------------------------------------+
-| +void callElevator(int floor, Direction dir)    |
-| +void step()                                    |
-| +int findBestElevator(int floor, Direction dir) |
-+-------------------------------------------------+
+```mermaid
+classDiagram
+    class Person {
+        -destinationFloor
+        -weight
+    }
+    class ExternalPanel {
+        -boolean upPressed
+        -boolean downPressed
+        +void pressUp()
+        +void pressDown()
+        +void reset()
+    }
+    class InternalPanel {
+        -Set~Integer~ floorButtons
+        +void pressFloor(int floor)
+        +void resetFloor(int floor)
+        +boolean hasRequests()
+    }
+    class Display {
+        +void showStatus(int floor, Direction direction)
+    }
+    class Elevator {
+        -int id
+        -int currentFloor
+        -Direction direction
+        -DoorStatus door
+        -int currentWeight
+        -List~Person~ passengers
+        -InternalPanel internalPanel
+        -Display display
+        +void step()
+        +void addRequest(int floor)
+        +void boardPassenger(Person p)
+        +boolean isFull(int weight)
+        +void openDoor()
+        +void closeDoor()
+        +void unloadPassengers()
+        +int getCurrentFloor()
+        +int getId()
+        +boolean canServiceRequest(int floor, Direction dir)
+    }
+    class ElevatorSystem {
+        -List~Elevator~ elevators
+        -List~ExternalPanel~ floorPanels
+        +void callElevator(int floor, Direction dir)
+        +void step()
+        +int findBestElevator(int floor, Direction dir)
+    }
 ```
 
 ```java
@@ -3797,91 +3748,74 @@ final class Main {
 
 ## ATM
 
-```text
-+-----------------------------------+
-|           <<interface>>           |
-|              IAccount             |
-+-----------------------------------+
-| +boolean authenticate(String pin) |
-| +double getBalance()              |
-| +boolean withdraw(double amount)  |
-| +void deposit(double amount)      |
-| +String getCardNumber()           |
-+-----------------------------------+
-           ▲
-           |
-+-----------------------------------+
-|              Account              |
-+-----------------------------------+
-| -String cardNumber                |
-| -String pin                       |
-| -double balance                   |
-+-----------------------------------+
-| +boolean authenticate(String pin) |
-| +double getBalance()              |
-| +boolean withdraw(double amount)  |
-| +void deposit(double amount)      |
-| +String getCardNumber()           |
-+-----------------------------------+
+```mermaid
+classDiagram
+    class IAccount {
+        <<interface>>
+        +boolean authenticate(String pin)
+        +double getBalance()
+        +boolean withdraw(double amount)
+        +void deposit(double amount)
+        +String getCardNumber()
+    }
+    class Account {
+        -String cardNumber
+        -String pin
+        -double balance
+        +boolean authenticate(String pin)
+        +double getBalance()
+        +boolean withdraw(double amount)
+        +void deposit(double amount)
+        +String getCardNumber()
+    }
+    IAccount <|-- Account
 
-+------------------------+
-|       CardReader       |
-+------------------------+
-| +String readCard()     |
-+------------------------+
+    class CardReader {
+        +String readCard()
+    }
+    class Keypad {
+        +String getPIN()
+        +int getMenuChoice()
+        +double getAmount()
+    }
+    class Display {
+        +void showMessage(String msg)
+    }
+    class CashDispenser {
+        +void dispense(double amount)
+    }
+    class DepositSlot {
+        +void acceptEnvelope(double amount)
+    }
 
-+------------------------+
-|         Keypad         |
-+------------------------+
-| +String getPIN()       |
-| +int getMenuChoice()   |
-| +double getAmount()    |
-+------------------------+
+    class Transaction {
+        <<abstract>>
+        +void execute(IAccount account)
+    }
+    class Withdraw {
+        -amount
+        -disp.
+        +exec
+    }
+    class Deposit {
+        -amount
+        -slot
+        +exec
+    }
+    class BalanceInquiry {
+        -display
+        +void execute(IAccount account)
+    }
+    Transaction <|-- Withdraw
+    Transaction <|-- Deposit
+    Transaction <|-- BalanceInquiry
 
-+-------------------------------+
-|            Display            |
-+-------------------------------+
-| +void showMessage(String msg) |
-+-------------------------------+
-
-+-------------------------------+
-|         CashDispenser         |
-+-------------------------------+
-| +void dispense(double amount) |
-+-------------------------------+
-
-+-------------------------------------+
-|             DepositSlot             |
-+-------------------------------------+
-| +void acceptEnvelope(double amount) |
-+-------------------------------------+
-
-+---------------------------------+
-|           <<abstract>>          |
-|           Transaction           |
-+---------------------------------+
-| +void execute(IAccount account) |
-+---------------------------------+
-           ▲
-    +------+------+
-    |      |      |
-+--------+ +--------+ +---------------------------------+
-|Withdraw| |Deposit | | BalanceInquiry                  |
-+--------+ +--------+ +---------------------------------+
-| -amount| | -amount| | -display                        |
-| -disp. | | -slot  | +---------------------------------+
-+--------+ +--------+ | +void execute(IAccount account) |
-| +exec  | | +exec  | +---------------------------------+
-
-+---------------------------------+
-|               ATM               |
-+---------------------------------+
-| -Map<String, IAccount> accounts |
-| -cardReader, keypad, display    |
-| -dispenser, depositSlot         |
-+---------------------------------+
-| +void run()                     |
-+---------------------------------+
+    class ATM {
+        -Map~String, IAccount~ accounts
+        -cardReader, keypad, display
+        -dispenser, depositSlot
+        +void run()
+    }
 ```
 
 ```java
@@ -4132,57 +4066,41 @@ final class Main {
 
 ## Splitwise
 
-```text
-+--------------------+
-|        User        |
-+--------------------+
-| - String name      |
-| - String email     |
-+--------------------+
-| +String getName()  |
-| +String getEmail() |
-+--------------------+
+```mermaid
+classDiagram
+    class User {
+        -String name
+        -String email
+        +String getName()
+        +String getEmail()
+    }
+    class BalanceService {
+        -Map~Map~ balances
+        +void addTransaction(String payer, List~String~ participants, double amount)
+        +void showBalances()
+        +void showUserBalance(String user)
+    }
+    class Expense {
+        <<abstract>>
+        -String payer
+        -List~String~ participants
+        -double amount
+        +abstract void apply(BalanceService service)
+    }
+    class EqualExpense {
+        +void apply(BalanceService service)
+    }
+    Expense <|-- EqualExpense
 
-+------------------------------------------------------------------------------+
-|                                BalanceService                                |
-+------------------------------------------------------------------------------+
-| - Map<Map> balances                                                          |
-+------------------------------------------------------------------------------+
-| +void addTransaction(String payer, List<String> participants, double amount) |
-| +void showBalances()                                                         |
-| +void showUserBalance(String user)                                           |
-+------------------------------------------------------------------------------+
-
-+----------------------------------------------+
-|                 <<abstract>>                 |
-|                   Expense                    |
-+----------------------------------------------+
-| - String payer                               |
-| - List<String> participants                  |
-| - double amount                              |
-+----------------------------------------------+
-| +abstract void apply(BalanceService service) |
-+----------------------------------------------+
-           ▲
-           |
-+-------------------------------------+
-|             EqualExpense            |
-+-------------------------------------+
-| +void apply(BalanceService service) |
-+-------------------------------------+
-
-+-------------------------------------------------------------------------------+
-|                                 ExpenseManager                                |
-+-------------------------------------------------------------------------------+
-| - Map<String, User> users                                                     |
-| - List<Expense> expenses                                                      |
-| - balanceService                                                              |
-+-------------------------------------------------------------------------------+
-| +void addUser(String name, String email)                                      |
-| +void addEqualExpense(String payer, List<String> participants, double amount) |
-| +void showBalances()                                                          |
-| +void showUserBalance(String user)                                            |
-+-------------------------------------------------------------------------------+
+    class ExpenseManager {
+        -Map~String, User~ users
+        -List~Expense~ expenses
+        -balanceService
+        +void addUser(String name, String email)
+        +void addEqualExpense(String payer, List~String~ participants, double amount)
+        +void showBalances()
+        +void showUserBalance(String user)
+    }
 ```
 
 ```java
@@ -4326,70 +4244,56 @@ final class Main {
 
 ## Cab Booking System (Uber/ Ola)
 
-```text
-+------------------------------------+
-|              Location              |
-+------------------------------------+
-| +double x                          |
-| +double y                          |
-+------------------------------------+
-| +double distanceTo(Location other) |
-+------------------------------------+
+```mermaid
+classDiagram
+    class Location {
+        +double x
+        +double y
+        +double distanceTo(Location other)
+    }
+    class Rider {
+        -String name
+        -String phone
+        +String getName()
+    }
+    class Driver {
+        -String name
+        -String vehicleNumber
+        -Location location
+        -CabStatus status
+        +boolean isAvailable()
+        +void assignTrip()
+        +void endTrip(Location newLoc)
+        +double getDistance(Location loc)
+        +String getName()
+    }
+    class Trip {
+        -Rider rider
+        -Driver driver
+        -Location from
+        -Location to
+        -double fare
+        +double calculateFare()
+        +void endTrip()
+        +void printTripDetails()
+    }
+    class DriverMatchingStrategy {
+        <<interface>>
+        +Driver match(Location source, List~Driver~ drivers)
+    }
+    class NearestDriverStrategy {
+        +Driver match(Location source, List~Driver~ drivers)
+    }
+    DriverMatchingStrategy <|-- NearestDriverStrategy
 
-+--------------------------+        +-----------------------------------+
-|          Rider           |        |               Driver              |
-+--------------------------+        +-----------------------------------+
-| -String name             |        | -String name                      |
-| -String phone            |        | -String vehicleNumber             |
-+--------------------------+        | -Location location                |
-| +String getName()        |        | -CabStatus status                 |
-+--------------------------+        +-----------------------------------+
-                                    | +boolean isAvailable()            |
-                                    | +void assignTrip()                |
-                                    | +void endTrip(Location newLoc)    |
-                                    | +double getDistance(Location loc) |
-+--------------------------+        | +String getName()                 |
-|           Trip           |        +-----------------------------------+
-+--------------------------+
-| -Rider rider             |
-| -Driver driver           |
-| -Location from           |
-| -Location to             |
-| -double fare             |
-+--------------------------+
-| +double calculateFare()  |
-| +void endTrip()          |
-| +void printTripDetails() |
-+--------------------------+
-
-        ▲
-        |
-+------------------------------------------------------+
-|                    <<interface>>                     |
-|                DriverMatchingStrategy                |
-+------------------------------------------------------+
-| +Driver match(Location source, List<Driver> drivers) |
-+------------------------------------------------------+
-
-        ▲
-        |
-+------------------------------------------------------+
-|                NearestDriverStrategy                 |
-+------------------------------------------------------+
-| +Driver match(Location source, List<Driver> drivers) |
-+------------------------------------------------------+
-
-+---------------------------------------------------------+
-|                    CabBookingService                    |
-+---------------------------------------------------------+
-| -List<Rider> riders                                     |
-| -List<Driver> drivers                                   |
-| -DriverMatchingStrategy strategy                        |
-+---------------------------------------------------------+
-| +void registerRider(Rider rider)                        |
-| +void registerDriver(Driver driver)                     |
-| +Trip bookTrip(Rider rider, Location from, Location to) |
-+---------------------------------------------------------+
+    class CabBookingService {
+        -List~Rider~ riders
+        -List~Driver~ drivers
+        -DriverMatchingStrategy strategy
+        +void registerRider(Rider rider)
+        +void registerDriver(Driver driver)
+        +Trip bookTrip(Rider rider, Location from, Location to)
+    }
 ```
 
 ```java
@@ -4559,48 +4463,52 @@ final class Main {
 
 ## Food Delivery System (Swiggy/ Zomato)
 
-```text
-+----------------+        +-----------------+        +----------------+
-|    User        |<>------|   Order         |<>------|   Delivery     |
-+----------------+        +-----------------+        +----------------+
-| - id           |        | - id            |        | - id           |
-| - name         |        | - items         |        | - status       |
-| - phone        |        | - status        |        | - deliveryTime |
-+----------------+        | - restaurant    |        | - agent        |
-                          | - customer      |        +----------------+
-                          +-----------------+
-                                 /_\
-                                  |
-                      +-----------+-----------+
-                      |                       |
-              +---------------+       +----------------+
-              |  Restaurant   |       |  Customer       |
-              +---------------+       +----------------+
-              | - menu        |       | - address       |
-              +---------------+       +----------------+
+```mermaid
+classDiagram
+    class User {
+        -id
+        -name
+        -phone
+    }
+    class Order {
+        -id
+        -items
+        -status
+        -restaurant
+        -customer
+    }
+    class Delivery {
+        -id
+        -status
+        -deliveryTime
+        -agent
+    }
+    User o-- Order
+    Order o-- Delivery
 
-+--------------------+
-|   DeliveryAgent    |
-+--------------------+
-| - id               |
-| - name             |
-| - availability     |
-+--------------------+
+    class Restaurant {
+        -menu
+    }
+    class Customer {
+        -address
+    }
+    Order --> Restaurant : restaurant
+    Order --> Customer : customer
 
-+-----------------------------------------+
-|            RestaurantManager            |
-+-----------------------------------------+
-| +void addRestaurant(Restaurant rest)    |
-| +void removeRestaurant(Restaurant rest) |
-+-----------------------------------------+
-
-+---------------------------------------------------------------------------------+
-|                                   OrderService                                  |
-+---------------------------------------------------------------------------------+
-| +Order placeOrder(Customer customer, Restaurant restaurant, List<String> items) |
-| +DeliveryAgent assignAgent()                                                    |
-| +void trackOrder(Order order)                                                   |
-+---------------------------------------------------------------------------------+
+    class DeliveryAgent {
+        -id
+        -name
+        -availability
+    }
+    class RestaurantManager {
+        +void addRestaurant(Restaurant rest)
+        +void removeRestaurant(Restaurant rest)
+    }
+    class OrderService {
+        +Order placeOrder(Customer customer, Restaurant restaurant, List~String~ items)
+        +DeliveryAgent assignAgent()
+        +void trackOrder(Order order)
+    }
 ```
 
 ```java
@@ -4842,50 +4750,67 @@ final class Main {
 
 ## Movie Ticket Booking System (BookMyShow)
 
-```text
-+----------------+          +---------------+
-|    User        |<>--------|   Booking     |
-+----------------+          +---------------+
-| - id           |          | - id          |
-| - name         |          | - user        |
-| - email        |          | - show        |
-| - phone        |          | - seatNumbers |
-+----------------+          | - status      |
-| +viewShows()   |          +---------------+
-| +bookSeat()    |
+```mermaid
+classDiagram
+    class User {
+        -id
+        -name
+        -email
+        -phone
+        +viewShows()
+        +bookSeat()
+    }
+    class Booking {
+        -id
+        -user
+        -show
+        -seatNumbers
+        -status
+    }
+    User o-- Booking
 
-+----------------+           +--------------+
-|  Admin         |<>---------| Theater      |
-+----------------+           +--------------+
-| - id           |           | - id         |
-| - name         |           | - city       |
-| - shows        |           | - screens    |
-| +addMovie()    |           +--------------+
+    class Admin {
+        -id
+        -name
+        -shows
+        +addMovie()
+    }
+    class Theater {
+        -id
+        -city
+        -screens
+    }
+    Admin o-- Theater
 
-+----------------+          +---------------+
-|   Movie        |<>--------| Show          |
-+----------------+          +---------------+
-| - id           |          | - id          |
-| - name         |          | - movie       |
-| - duration     |          | - screen      |
-+----------------+          | - timing      |
-                            | - seats       |
-                            +---------------+
+    class Movie {
+        -id
+        -name
+        -duration
+    }
+    class Show {
+        -id
+        -movie
+        -screen
+        -timing
+        -seats
+    }
+    Movie o-- Show
 
-+----------------+          +---------------+
-| Screen         |<>--------| Seat          |
-+----------------+          +---------------+
-| - id           |          | - seatNumber  |
-| - totalSeats   |          | - isBooked    |
-| - seats        |          +---------------+
-+----------------+
+    class Screen {
+        -id
+        -totalSeats
+        -seats
+    }
+    class Seat {
+        -seatNumber
+        -isBooked
+    }
+    Screen o-- Seat
 
-+----------------+
-|      City      |
-+----------------+
-| - name         |
-| - theaters     |
-+----------------+
+    class City {
+        -name
+        -theaters
+    }
 ```
 
 ```java
@@ -5137,32 +5062,40 @@ final class Main {
 
 ## Notification System
 
-```text
-+------------------------+                                       +------------------------------------------------+
-|          User          |                                       |               NotificationSender               |  <-- Singleton
-+------------------------+                                       +------------------------------------------------+
-| - id, name, email, ... |                                       | - List<INotificationChannel> channels          |
-+------------------------+                                       +------------------------------------------------+
-| +String getEmail()     |                                       | +void addChannel(INotificationChannel channel) |
-| +String getName()      |                                       | +void notify(User user, String message)        |
-+------------------------+                                       +------------------------------------------------+
-                                                                                         /_\
-                                                                                          |
-                                                               +--------------------------+---------------------------+
-                                                               |                                                      |
-                                           +---------------------------------------+     +---------------------------------------------------------+
-                                           |          INotificationChannel         |     |                   NotificationFactory                   |
-                                           +---------------------------------------+     +---------------------------------------------------------+
-                                           | +void send(User user, String message) |     | +static INotificationChannel createChannel(String type) |
-                                           +---------------------------------------+     +---------------------------------------------------------+
-                                                               ▲
-                    +------------------------------------------+------------------------------------------+
-                    |                                          |                                          |
-+---------------------------------------+  +---------------------------------------+  +---------------------------------------+
-|              EmailChannel             |  |               SMSChannel              |  |              PushChannel              |
-+---------------------------------------+  +---------------------------------------+  +---------------------------------------+
-| +void send(User user, String message) |  | +void send(User user, String message) |  | +void send(User user, String message) |
-+---------------------------------------+  +---------------------------------------+  +---------------------------------------+
+```mermaid
+classDiagram
+    class User {
+        -id, name, email, ...
+        +String getEmail()
+        +String getName()
+    }
+    class NotificationSender {
+        <<Singleton>>
+        -List~INotificationChannel~ channels
+        +void addChannel(INotificationChannel channel)
+        +void notify(User user, String message)
+    }
+    class INotificationChannel {
+        +void send(User user, String message)
+    }
+    class NotificationFactory {
+        +static INotificationChannel createChannel(String type)
+    }
+    NotificationSender --> INotificationChannel : channels
+    NotificationFactory ..> INotificationChannel : creates
+
+    class EmailChannel {
+        +void send(User user, String message)
+    }
+    class SMSChannel {
+        +void send(User user, String message)
+    }
+    class PushChannel {
+        +void send(User user, String message)
+    }
+    INotificationChannel <|-- EmailChannel
+    INotificationChannel <|-- SMSChannel
+    INotificationChannel <|-- PushChannel
 ```
 
 ```java
@@ -5289,54 +5222,56 @@ final class Main {
 
 ## Chess Game
 
-```text
-+------------------+        +---------------------------------+
-|       Game       |<>------|              Board              |<-- contains --> [Cell]
-+------------------+        +---------------------------------+
-| - currentPlayer  |        | - cells[8][8]                   |
-| - board          |        +---------------------------------+
-+------------------+        | +Cell getCell(int row, int col) |
-| +void start()    |        +---------------------------------+
-+------------------+
+```mermaid
+classDiagram
+    class Game {
+        -currentPlayer
+        -board
+        +void start()
+    }
+    class Board {
+        -cells[8][8]
+        +Cell getCell(int row, int col)
+    }
+    Game o-- Board
+    Board --> Cell : contains
 
-+------------------+
-|      Player      |
-+------------------+
-| - name           |
-| - color          |
-+------------------+
+    class Player {
+        -name
+        -color
+    }
 
-+----------------------------------------------------+
-|                   <<interface>>                    |
-|                       Piece                        |<-------------------------+
-+----------------------------------------------------+                          |
-| - Color color                                      |                          |
-| - Cell position                                    |                          |
-| +boolean canMove(Board board, Cell src, Cell dest) |                          |
-+----------------------------------------------------+                          |
-         ^       ^       ^                                                      |
-         |       |       |                                                      |
-+--------+ +-----+----+ +--------+      etc.                                    |
-|  Pawn  | | Knight   | | Bishop |                                              |
-+--------+ +----------+ +--------+                                              |
-| +boolean canMove(Board board, Cell src, Cell dest) |                          |
-+----------------------------------------------------+                          |
-                                                                                |
-+--------------------------------------------------------------+                |
-|                         PieceFactory                         |  <-- Factory   |
-+--------------------------------------------------------------+                |
-| +static Piece createPiece(char type, Color color, Cell cell) |                |
-+--------------------------------------------------------------+                |
-                                                                                |
-+-------------------------+                                                     |
-|           Cell          |<----------------------------------------------------+
-+-------------------------+
-| - row, col              |
-| - Piece piece           |
-+-------------------------+
-| +Piece getPiece()       |
-| +void setPiece(Piece p) |
-+-------------------------+
+    class Piece {
+        <<interface>>
+        -Color color
+        -Cell position
+        +boolean canMove(Board board, Cell src, Cell dest)
+    }
+    class Pawn {
+        +boolean canMove(Board board, Cell src, Cell dest)
+    }
+    class Knight {
+        +boolean canMove(Board board, Cell src, Cell dest)
+    }
+    class Bishop {
+        +boolean canMove(Board board, Cell src, Cell dest)
+    }
+    Piece <|-- Pawn
+    Piece <|-- Knight
+    Piece <|-- Bishop
+
+    class PieceFactory {
+        <<Factory>>
+        +static Piece createPiece(char type, Color color, Cell cell)
+    }
+
+    class Cell {
+        -row, col
+        -Piece piece
+        +Piece getPiece()
+        +void setPiece(Piece p)
+    }
+    Cell --> Piece
 ```
 
 ```java
@@ -5575,71 +5510,74 @@ final class Main {
 
 ## Ecommerce (Amazon)
 
-```text
-+------------------------------------------------+     +-------------------------------------------------+
-|                      User                      |◄────|                   ShoppingCart                  |
-+------------------------------------------------+     +-------------------------------------------------+
-| - int id                                       |     | - List<CartItem> items                          |
-| - String name                                  |     +-------------------------------------------------+
-+------------------------------------------------+     | +void addProduct(Product product, int quantity) |
-| +void viewProducts(List<Product> products)     |     | +void removeProduct(int productId)              |
-| +void addToCart(Product product, int quantity) |     | +double getTotal()                              |
-+------------------------------------------------+     +-------------------------------------------------+
+```mermaid
+classDiagram
+    class User {
+        -int id
+        -String name
+        +void viewProducts(List~Product~ products)
+        +void addToCart(Product product, int quantity)
+    }
+    class ShoppingCart {
+        -List~CartItem~ items
+        +void addProduct(Product product, int quantity)
+        +void removeProduct(int productId)
+        +double getTotal()
+    }
+    ShoppingCart --> User
 
-+-------------------------------+     +-------------------------------+
-|        CartItem               |     |         Product               |
-+-------------------------------+     +-------------------------------+
-| - Product product             |     | - int id                      |
-| - int quantity                |     | - String name                 |
-+-------------------------------+     | - double price                |
-| +double getSubtotal()         |     +-------------------------------+
+    class CartItem {
+        -Product product
+        -int quantity
+        +double getSubtotal()
+    }
+    class Product {
+        -int id
+        -String name
+        -double price
+    }
 
-+---------------------------------------------+
-|                    Order                    |◄─── CheckoutStrategy
-+---------------------------------------------+
-| - int id                                    |
-| - User user                                 |
-| - List<CartItem> items                      |
-| - OrderStatus status                        |
-+---------------------------------------------+
-| +void placeOrder(CheckoutStrategy strategy) |
-| +void cancelOrder()                         |
-+---------------------------------------------+
+    class Order {
+        -int id
+        -User user
+        -List~CartItem~ items
+        -OrderStatus status
+        +void placeOrder(CheckoutStrategy strategy)
+        +void cancelOrder()
+    }
+    CheckoutStrategy --> Order
 
-+------------------------------+
-|        <<enum class>>        |
-|         OrderStatus          |
-+------------------------------+
-| PENDING, CONFIRMED, SHIPPED, |
-| DELIVERED, CANCELED          |
-+------------------------------+
+    class OrderStatus {
+        <<enumeration>>
+        PENDING
+        CONFIRMED
+        SHIPPED
+        DELIVERED
+        CANCELED
+    }
 
-+--------------------------------+
-|         <<interface>>          |
-|        CheckoutStrategy        |
-+--------------------------------+
-| +boolean checkout(Order order) |
-+--------------------------------+
-       ▲           ▲
-       |           |
-+---------------------------------+     +---------------------------------+
-|          PaymentGateway         |     |           MockGateway           |
-+---------------------------------+     +---------------------------------+
-| +boolean checkout(Order order)  |     | +boolean checkout(Order order)  |
-+---------------------------------+     +---------------------------------+
+    class CheckoutStrategy {
+        <<interface>>
+        +boolean checkout(Order order)
+    }
+    class PaymentGateway {
+        +boolean checkout(Order order)
+    }
+    class MockGateway {
+        +boolean checkout(Order order)
+    }
+    CheckoutStrategy <|-- PaymentGateway
+    CheckoutStrategy <|-- MockGateway
 
-+-----------------------------------+
-|           <<Singleton>>           |
-|         ECommercePlatform         |
-+-----------------------------------+
-| - List<User> users                |
-| - List<Product> products          |
-| - ECommercePlatform platform      |
-+-----------------------------------+
-| +void registerUser(User user)     |
-| +void addProduct(Product product) |
-| +ECommercePlatform getInstance()  |
-+-----------------------------------+
+    class ECommercePlatform {
+        <<Singleton>>
+        -List~User~ users
+        -List~Product~ products
+        -ECommercePlatform platform
+        +void registerUser(User user)
+        +void addProduct(Product product)
+        +ECommercePlatform getInstance()
+    }
 ```
 
 ```java
