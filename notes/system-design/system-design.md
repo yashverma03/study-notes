@@ -1451,6 +1451,7 @@ Visibility Notation
 ```mermaid
 classDiagram
     %% classes and relationships go here
+    class ClassName
 ```
 
 **Classes and members**
