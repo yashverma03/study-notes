@@ -1326,6 +1326,7 @@ Not sorted by key
 | Create | `HashMap<K, V> map = new HashMap<>();` |
 | Put (insert/update) | `map.put(key, value);` |
 | Get value by key | `map.get(key);` |
+| Get value, creating it if key is absent | `map.computeIfAbsent(key, k -> new ArrayList<>());` |
 | Check if key exists | `map.containsKey(key);` |
 | Check if value exists | `map.containsValue(value);` |
 | Remove by key | `map.remove(key);` |

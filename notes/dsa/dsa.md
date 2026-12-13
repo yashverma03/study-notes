@@ -3176,6 +3176,22 @@ void findInOutDegrees(List<List<Integer>> adj, int V) {
 }
 ```
 
+Adjacency List with HashMap
+
+```java
+// Create
+Map<Integer, List<Integer>> adj = new HashMap<>();
+
+// Add an undirected edge 10 - 25
+adj.computeIfAbsent(10, k -> new ArrayList<>()).add(25);
+adj.computeIfAbsent(25, k -> new ArrayList<>()).add(10);
+
+// Get neighbors (empty list if the vertex is missing)
+for (int neighbor : adj.getOrDefault(10, List.of())) {
+    System.out.println(neighbor); // 25
+}
+```
+
 
 ## Properties
 
