@@ -1265,11 +1265,13 @@ Can be used for stack, queue and deque
 | Operation | Syntax |
 | --- | --- |
 | Create | `Deque<Integer> dq = new ArrayDeque<>();` |
-| Enqueue (add at end) | `dq.offer(e);` |
-| Dequeue (remove from front) | `dq.poll();` |
-| Peek front | `dq.peek();` |
-| Push (insert at top) | `dq.push(e);` |
-| Pop (remove top) | `dq.pop();` |
+| Add at end (enqueue) | `dq.offer(e);` / `dq.offerLast(e);` |
+| Add at front (push) | `dq.push(e);` / `dq.offerFirst(e);` |
+| Remove from front (dequeue) | `dq.poll();` / `dq.pollFirst();` |
+| Remove from front (pop, throws if empty) | `dq.pop();` |
+| Remove from end | `dq.pollLast();` |
+| Peek front | `dq.peek();` / `dq.peekFirst();` |
+| Peek end | `dq.peekLast();` |
 | Check size | `dq.size();` |
 | Check if empty | `dq.isEmpty();` |
 | Clear deque | `dq.clear();` |
