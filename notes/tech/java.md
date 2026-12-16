@@ -1,6 +1,7 @@
 # Index
 
 - [Intro](#intro)
+  - [Common imports](#common-imports)
   - [CLI commands](#cli-commands)
   - [Taking input](#taking-input)
   - [Code working](#code-working)
@@ -49,7 +50,6 @@
 - [Collections](#collections)
   - [ArrayList](#arraylist)
   - [Collections Class Methods](#collections-class-methods)
-  - [LinkedList](#linkedlist)
   - [HashSet](#hashset)
   - [TreeSet](#treeset)
     - [Time complexity of TreeSet and HashSet](#time-complexity-of-treeset-and-hashset)
@@ -92,6 +92,20 @@ Components
 - JDK
   - Java Development Kit
   - environment to develop and execute Java programs
+
+
+## Common imports
+
+| Package | What comes from it |
+| --- | --- |
+| `java.util` | `List`, `ArrayList`, `Set`, `HashSet`, `TreeSet`, `Map`, `HashMap`, `TreeMap`, `ArrayDeque`, `PriorityQueue`, `Arrays`, `Collections`, `Comparator`, `Iterator`, `Scanner`, `Objects` |
+| `java.math` | `BigDecimal`, `BigInteger`, `RoundingMode` |
+| `java.time` | `LocalDate`, `LocalTime`, `LocalDateTime`, `ZonedDateTime`, `Instant`, `Duration`, `Period`, `ZoneId` |
+| `java.util.function` | `Predicate`, `Function`, `Consumer`, `Supplier`, `BiFunction`, `BinaryOperator`, `UnaryOperator` |
+| `java.util.concurrent` | `ExecutorService`, `Executors`, `Callable`, `Future`, `CompletableFuture`, `ConcurrentHashMap`, `BlockingQueue` |
+| `java.util.concurrent.atomic` | `AtomicInteger`, `AtomicLong`, `AtomicBoolean` |
+| `java.util.concurrent.locks` | `ReentrantLock`, `ReentrantReadWriteLock` |
+| `java.io` | `File`, `FileReader`, `FileWriter`, `IOException` |
 
 
 ## CLI commands
@@ -440,7 +454,7 @@ Common `RoundingMode` values:
 | Initialize string | `String s = "Hello";` |
 | Get length | `s.length();` |
 | Get character | `s.charAt(2);` |
-| Get substring | `s.substring(i, j);` |
+| Get substring (`i` inclusive, `j` exclusive) | `s.substring(i, j);` |
 | Compare strings | `s.equals("Hello");` |
 | Compare ignoring case | `s.equalsIgnoreCase("hello");` |
 | Compare alphabetically (positive means `s1 > s2`) | `s1.compareTo(s2);` |
@@ -1191,32 +1205,6 @@ ArrayList
 | `Collections.nCopies(n, x)` | Immutable list of `n` copies of `x` |
 
 
-## LinkedList
-
-| Operation | Syntax |
-| --- | --- |
-| Create | `LinkedList<String> list = new LinkedList<>();` |
-| Add element | `list.add("Hello");` |
-| Add at index | `list.add(1, "Hi");` |
-| Add all elements | `list.addAll(otherList);` |
-| Add all at index | `list.addAll(1, otherList);` |
-| Add first | `list.addFirst("Start");` |
-| Add last | `list.addLast("End");` |
-| Get first | `list.getFirst();` |
-| Get last | `list.getLast();` |
-| Set (update) | `list.set(2, "NewValue");` |
-| Remove by index | `list.remove(0);` |
-| Remove by value | `list.remove("Hi");` |
-| Remove first | `list.removeFirst();` |
-| Remove last | `list.removeLast();` |
-| Clear | `list.clear();` |
-| Size | `list.size();` |
-| Contains | `list.contains("John");` |
-| Index of | `list.indexOf("John");` |
-| Sort | `Collections.sort(list);` |
-| Reverse | `Collections.reverse(list);` |
-
-
 ## HashSet
 
 Unsorted set
@@ -1300,11 +1288,6 @@ Uses Binary heap
 ```java
 record Task(String name, int priority) {}
 
-// sorted by priority, ascending (lowest priority value first)
-PriorityQueue<Task> pq = new PriorityQueue<>(Comparator.comparingInt(Task::priority));
-```
-
-```java
 class TaskComparator implements Comparator<Task> {
     @Override
     public int compare(Task a, Task b) {
@@ -1314,6 +1297,13 @@ class TaskComparator implements Comparator<Task> {
 }
 
 PriorityQueue<Task> pq = new PriorityQueue<>(new TaskComparator());
+```
+
+```java
+PriorityQueue<Task> pq = new PriorityQueue<>((a, b) -> {
+    // sorted by priority, ascending
+    return Integer.compare(a.priority(), b.priority());
+});
 ```
 
 
@@ -1906,66 +1896,6 @@ public class AsyncDemo {
 
 
 # File Handling
-
-Input/Output
-
-```java
-import java.util.*;
-
-public class BasicIOExample {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in); // System.in used for input
-
-        // ----- String input -----
-        System.out.print("Enter your name: ");
-        String name = sc.nextLine();
-
-        // ----- Integer input -----
-        System.out.print("Enter your age: ");
-        int age = sc.nextInt();
-
-        // ----- Boolean input -----
-        System.out.print("Are you a student? (true/false): ");
-        boolean isStudent = sc.nextBoolean();
-
-        // ----- Array input (fixed size) -----
-        System.out.print("Enter size of array: ");
-        int n = sc.nextInt();
-
-        int[] arr = new int[n];
-        System.out.println("Enter " + n + " integers:");
-        for (int i = 0; i < n; i++) {
-            arr[i] = sc.nextInt();
-        }
-
-        // ----- Array input (size unknown → read until -1) -----
-        System.out.println("Enter numbers until -1 to stop:");
-        List<Integer> list = new ArrayList<>();
-
-        while (true) {
-            int x = sc.nextInt();
-            if (x == -1) break;
-            list.add(x);
-        }
-
-        // ----- Output -----
-        System.out.println("\n--- OUTPUT ---");
-        System.out.println("Name: " + name);
-        System.out.println("Age: " + age);
-        System.out.println("Student: " + isStudent);
-
-        System.out.print("Fixed Array: ");
-        System.out.println(Arrays.toString(arr));
-
-        System.out.print("Variable Array (List): ");
-        System.out.println(list);
-
-        sc.close();
-    }
-}
-```
-
-File operations
 
 ```java
 import java.io.File;
